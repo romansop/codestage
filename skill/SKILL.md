@@ -14,11 +14,27 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 
 ## Steps
 
-1. **Collect the changes.** Read `git log` and `git diff` of the sprint, the changed files, and the commands of the application (`--help`).
-2. **Write the file**, for example `demos/sprint-42.mdx`. One slide per idea. Refer to code with `code` blocks and `symbol=`; do not copy code into the demo.
+1. **Collect the changes.** Read `git log` and `git diff` of the sprint, the changed files, and the commands of the application (`--help`). **Run each command that you plan to show.** Use the program name that works on this machine (`python3` or `python`; with a virtual environment, set `venv` in the front matter). When a command fails and the failure is not the point of the demo, tell the user: it is a bug to fix before the meeting, not a slide.
+2. **Write the file**, for example `demos/sprint-42.mdx` (`codestage init <file>` writes a template). One slide per idea. Refer to code with `code` blocks and `symbol=`; do not copy code into the demo. `codestage elements <name>` prints the reference of one element.
 3. **Run `codestage check <file>`.** Correct every error. Each diagnostic has a line, a rule, and a hint. Repeat until there are no errors.
-4. **Run `codestage rehearse <file>`.** It runs each `run` block and records the output. Correct the commands that fail, or set `expect=<exit code>` when a failure is the point.
+4. **Run `codestage rehearse <file>`.** It runs the `setup` commands, then each `run` block in file order, and records the output in `.codestage/` next to the demo file. In the meeting, a block that fails offers this recording. Correct the commands that fail. Set `expect=<exit code>` only when the demo shows a failure on purpose (an error message, a refused input); never set it to make an unexpected failure pass. The exit code of `rehearse` is 0 only when all runs pass. The recordings are local files: keep `.codestage/` out of git (`codestage init` adds it to `.gitignore`).
 5. Tell the user to present with `codestage <file>`.
+
+## Choosing elements
+
+| To show | Use |
+|---|---|
+| What changed in the sprint | `diff range=main..HEAD` (with `file=` to limit it), or `view=split` for a side-by-side view |
+| How the code works | `code file=… symbol=…` next to a `mermaid` diagram in `<Columns>` |
+| A word in a sentence that points to code | `<Ref file=… symbol=… />` |
+| The application at work | `run` with a command that ends. Prefer `--json` output: a JSON object shows as a tree, a list of objects as a table, JSON Lines as a log |
+| A command that the audience may want changed (another input file, another flag) | `run editable`. Use it for one or two runs at most; fixed runs are safer |
+| An interactive program, a prompt, a REPL | `terminal` (the body waits in the prompt; the presenter presses Enter). It can be off on some machines; then the block shows its body only |
+| A data or configuration file as data | `output file=…` (JSON or YAML as a tree or a table), or `code file=… symbol=…` to show the text |
+| Points that appear one by one | `<Step>`. A step can hold text, lists, and blocks |
+| Before and after | `<Tabs>` with two `<Tab label=…>` |
+| A warning, a result, a decision | `<Callout type=…>` |
+| What the presenter says | `<Notes>`: only the presenter window shows it |
 
 ## Format rules
 
@@ -29,9 +45,11 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 - **No code in the file:** no `import`, no `export`, no `{expressions}`. An attribute in braces must be a literal: `line={51}`, `numbered={true}`.
 - **`<` before a letter or digit starts a tag.** Write `List<int>` or `x<3` in inline code. `a < b` with spaces is fine. Only `<br>`, `<kbd>`, `<sub>`, `<sup>` are valid HTML tags; use Markdown for bold and italic.
 - **Braces in text are plain text:** `returns {"ok": true}` needs no escape.
-- **Paths** in `file=` are relative to the project root: the folder with `.git`, or the front matter `root` (relative to the demo file, or absolute). Paths must stay inside the root.
+- **Paths** in `file=` are relative to the project root. The root is the front matter `root` (relative to the demo file, or absolute). Without it, the root is the nearest folder with `.git`, from the folder of the demo file upwards. A demo in `demos/` of a git project needs no `root`. Paths must stay inside the root. Commands also run in the root, unless `cwd` says otherwise.
 - **Indentation:** blocks and text inside `<Col>`, `<Tab>`, `<Step>` can be indented; Codestage reads them the same way.
 - **Slides without a heading** get the title "Slide N". Start each slide with a `#` heading.
+- **Size of a slide:** one slide shows on one screen. Use at most two large blocks per slide (a `code`, `diff`, `run`, `terminal`, `output`, or `mermaid` block), or two blocks in `<Columns>`. Put more runs on more slides. A demo of 6 to 12 slides fits a sprint review of 10 to 15 minutes.
+- **Block IDs:** set `id=` on `run` blocks that the presenter talks about, for stable recordings. IDs are unique.
 
 ### What `symbol=` shows
 
@@ -45,8 +63,11 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 
 ### What `check` does
 
-`check` parses the file, checks every element and attribute, reads every referenced file and symbol, and validates the Mermaid syntax. It does not run commands and it does not draw anything: after `check` passes, open the demo (`codestage <file>`) and look at each slide.
-- **Block IDs:** set `id=` on `run` blocks that the presenter talks about, for stable recordings. IDs are unique.
+`check` parses the file, checks every element and attribute, reads every referenced file and symbol, and validates the Mermaid syntax. For a `diff` with `range=`, it runs `git diff`, so an unknown branch or revision is an error. It warns when a `highlight=` line is outside the shown part (`highlight-range`), when no shown line contains the `mark=` text (`mark-not-found`), and when a `code` block has more than 40 lines. It does not run commands and it does not draw anything: after `check` passes, open the demo (`codestage <file>`) and look at each slide.
+
+### What a `diff` shows
+
+`range=` takes any git revision range: `main..HEAD`, `main..feature`, `HEAD~3`, a commit. The diff viewer shows changed, added, deleted, and renamed files; a rename shows the old and the new path. `file=` limits the diff to some paths. Without `file=`, all changed files show, with a file list: limit large diffs.
 
 ### Front matter
 

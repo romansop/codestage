@@ -425,7 +425,7 @@ Design: [A-4], [A-18]. Plan: [P0], [P1], [P2], [P3], [P4], [P7].
 - <a id="cli-4"></a>**CLI-4** `codestage check <file>` validates the demo file and all its references without running a command. It prints one line per diagnostic: `file:line:column`, severity, message, and a hint for the fix. `--json` prints the diagnostics as JSON. The exit code is `1` when there is at least one error.
 - <a id="cli-5"></a>**CLI-5** `codestage rehearse <file>` works as [REH-7] specifies. `--only <id>` runs one block. `--no-setup` skips the setup commands. `--json` prints the report as JSON.
 - <a id="cli-6"></a>**CLI-6** `codestage elements` prints the reference of all elements: syntax, attributes, and one example each. `codestage elements <name>` prints one element. `--json` prints the reference as JSON.
-- <a id="cli-7"></a>**CLI-7** `codestage init [file]` writes a template demo file with the standard sections of a sprint demo: goal, what changed, architecture, live demo, next steps. It does not overwrite an existing file.
+- <a id="cli-7"></a>**CLI-7** `codestage init [file]` writes a template demo file with the standard sections of a sprint demo: goal, what changed, architecture, live demo, next steps. It does not overwrite an existing file. It adds the line `.codestage/` to the `.gitignore` file in the folder of the demo file, unless the line is there, so that recordings stay out of git.
 - <a id="cli-8"></a>**CLI-8** `codestage skill --install [folder]` copies the agent skill into the project. The default folder is `.claude/skills/codestage`. Without `--install`, the command prints the skill text.
 - <a id="cli-9"></a>**CLI-9** `--help` works for the program and for each command. `--version` prints the version and the git commit of the installation.
 

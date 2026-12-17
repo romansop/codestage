@@ -29,15 +29,40 @@ echo "== codestage --help"
 node dist/cli.js --help >/dev/null
 
 echo "== codestage check examples/demo.mdx"
-rc=0
-out="$(node dist/cli.js check examples/demo.mdx 2>&1)" || rc=$?
-echo "$out"
-if [[ "$out" == *"not implemented yet"* ]]; then
-  echo "(check is not implemented in this version; skipped)"
-elif [ "$rc" -ne 0 ]; then
-  echo "FAIL: check reported errors" >&2
-  exit 1
-fi
+node dist/cli.js check examples/demo.mdx
+
+echo "== codestage init, check, and present mode in an empty folder"
+empty="$work/first-demo"
+mkdir -p "$empty"
+(
+  cd "$empty"
+  node "$work/codestage/dist/cli.js" init demo.mdx
+  grep -qx '.codestage/' .gitignore || { echo "FAIL: init did not add .codestage/ to .gitignore" >&2; exit 1; }
+  node "$work/codestage/dist/cli.js" check demo.mdx
+  log="$empty/present.log"
+  node "$work/codestage/dist/cli.js" demo.mdx --no-open >"$log" 2>&1 &
+  pid=$!
+  url=""
+  for _ in $(seq 1 100); do
+    url="$(grep -oE 'http://127\.0\.0\.1:[0-9]+/\?t=[0-9a-f]{32}' "$log" | head -1 || true)"
+    [ -n "$url" ] && break
+    sleep 0.1
+  done
+  if [ -z "$url" ]; then
+    kill "$pid" 2>/dev/null || true
+    echo "FAIL: present mode printed no address:" >&2
+    cat "$log" >&2
+    exit 1
+  fi
+  page="$(curl -s -c "$empty/cookies" -L "$url")"
+  kill "$pid"
+  wait "$pid" 2>/dev/null || true
+  if [[ "$page" != *'<div id="root">'* ]]; then
+    echo "FAIL: present mode did not serve the page" >&2
+    exit 1
+  fi
+  echo "present mode: served the page at ${url%%\?*}"
+)
 
 echo "== terminal (optional, node-pty)"
 node -e "import('node-pty').then(() => console.log('terminal: available'), (e) => console.log('terminal: not available: ' + String(e.message).split('\\n')[0]))"

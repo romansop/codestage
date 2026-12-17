@@ -5,6 +5,7 @@ import { presentCommand } from './present';
 import { runCheck } from './check';
 import { runRehearse, type RehearseFlags } from './rehearse';
 import { runElements } from './elements';
+import { runInit, runSkill } from './init';
 
 function parsePort(value: string): number {
   const n = Number(value);
@@ -17,10 +18,6 @@ function parseEditor(value: string): string {
   throw new InvalidArgumentError('must be vscode, cursor, idea, or a URL template with {file} and {line}, for example "subl://open?url=file://{file}&line={line}"');
 }
 
-function notYet(name: string): never {
-  process.stderr.write(`codestage ${name}: not implemented yet\n`);
-  process.exit(2);
-}
 
 export function buildProgram(): Command {
   const v = versionInfo();
@@ -75,13 +72,17 @@ export function buildProgram(): Command {
     .command('init')
     .description('Write a template demo file')
     .argument('[file]', 'File to write', 'demo.mdx')
-    .action(() => notYet('init'));
+    .action((file: string) => {
+      process.exitCode = runInit(file);
+    });
 
   program
     .command('skill')
     .description('Print the agent skill, or install it into a project')
     .option('--install [folder]', 'Copy the skill into this folder (default .claude/skills/codestage)')
-    .action(() => notYet('skill'));
+    .action((flags: { install?: string | boolean }) => {
+      process.exitCode = runSkill(flags);
+    });
 
   return program;
 }

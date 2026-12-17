@@ -270,6 +270,18 @@ A phase is done when all its tasks are done and its exit criteria are true.
 - A machine with only Node.js and git installs Codestage with `git clone`, `npm install`, and `npm link`. Then `codestage init demo.mdx` and `codestage demo.mdx` work with no other step.
 - All tests pass on Linux and macOS.
 
+**Result of P7 (2026-12-17):**
+
+| Task | Result |
+|---|---|
+| P7-T1 | The skill has a table "Choosing elements", the rules for the project root, the size of a slide, `diff` ranges, and the warnings of `check`. `tests/unit/registry.test.ts` fails when the element reference in the skill differs from the registry |
+| P7-T2 | `codestage init` and `codestage skill` work; `tests/integration/init.test.ts` tests them. The template passes `check` in an empty folder |
+| P7-T3 | Second agent trial: a new agent session with only the skill wrote a demo of 7 slides and 11 blocks for a git copy of the sample app. `check` passed on the first run, `rehearse` passed 4 of 4 runs on the first run. The acceptance test of [AGT-4] passes. The agent listed its guesses (diff range, `expect` for unexpected failures, the Python program name, the project root, `<Step>` with blocks, slide size); the skill now answers each |
+| P7-T4 | `.github/workflows/ci.yml` runs type check, lint, document check, unit tests, browser tests, and the installation test on Ubuntu and macOS. It runs when the repository is on GitHub. `npm run test:e2e:all` passes 90 of 90 tests in Chromium, Firefox, and WebKit on Linux |
+| P7-T5 | Linux: `npm run test:install` clones, installs, runs `check`, then `init`, `check`, and present mode in an empty folder. `tests/e2e/p7-offline.spec.ts` shows that the page makes no request to another machine ([NFR-8]). Company Mac: not done yet (see the steps of P5-T5) |
+| P7-T6 | `npm run update` runs `git pull --ff-only` and `npm install`. The README describes installation and update |
+| P7-T7 | `README.md`: installation, a first demo, the agent skill, the shortcuts, the security notes |
+
 ---
 
 <a id="p-later"></a>
