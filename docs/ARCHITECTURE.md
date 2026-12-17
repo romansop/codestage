@@ -536,7 +536,7 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 
 - **Build.** `vite build` writes the browser application to `dist/client`. `tsup` writes the server and the CLI to `dist/`. The dependencies stay external; npm installs them.
 - **Installation ([D-12], [NFR-12]).** `git clone`, `npm install`, `npm link`. The `prepare` script of `package.json` runs the build during `npm install`. `npm link` puts the `codestage` command on the `PATH`. If the npm folder for global commands needs administrator rights, a shell alias for `node <clone>/dist/cli.js` does the same job ([NFR-5]).
-- **Update.** `git pull`, then `npm install`. The script `npm run update` does both.
+- **Update.** `git pull`, then `npm install`. The script `npm run update` does both. It first resets `package-lock.json`: npm 10 and npm 11 write this file differently, so `npm install` with another npm version changes it, and `git pull` then refuses a commit that changes it. For the same reason, the build ignores `package-lock.json` when it marks a build as `-dirty` ([CLI-9]).
 - **Version ([CLI-9]).** The build writes the git commit into `dist`. `--version` prints the version of `package.json` and that commit.
 - **Package fields.** `bin`: `codestage` → `dist/cli.js`. `engines.node`: `>=22`. `node-pty` is in `optionalDependencies`, so a failed install of it does not fail the install of Codestage ([NFR-10]).
 - **Platforms ([NFR-4], [NFR-5]).** macOS: `node-pty` installs its ready-made binary; no compiler. Linux: `node-pty` compiles from source; it needs a C++ compiler and Python. The build tools install their own ready-made binaries on both platforms; see [R-9].

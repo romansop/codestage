@@ -33,7 +33,7 @@ npm config set prefix ~/.npm-global
 export PATH="$HOME/.npm-global/bin:$PATH"   # add this line to ~/.zshrc
 ```
 
-**Update:** in the `codestage` folder, run `npm run update`. It runs `git pull` and `npm install`.
+**Update:** in the `codestage` folder, run `npm run update`. It resets `package-lock.json` (another npm version can change it), then runs `git pull` and `npm install`.
 
 **The terminal block** uses the optional library `node-pty`, which contains native code. If it does not install or load (for example, when the company blocks native binaries), all other features work and the `terminal` block shows its command only. `node -e "import('node-pty')"` in the `codestage` folder tells you whether it loads. On Linux, `npm install` builds it from source and needs `g++`, `make`, and Python.
 

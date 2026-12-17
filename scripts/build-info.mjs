@@ -9,7 +9,9 @@ try {
     .toString()
     .trim();
   dirty =
-    execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { stdio: ['ignore', 'pipe', 'ignore'] })
+    // package-lock.json does not count: npm 10 and npm 11 write it differently, so a clean
+    // installation with another npm version changes it (A-18).
+    execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)package-lock.json'], { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()
       .trim() !== '';
 } catch {
