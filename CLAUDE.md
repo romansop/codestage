@@ -2,11 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## State of the repository
+## Commands
 
-The repository is in the design stage. It contains three documents and no code. There is no `package.json`, so no build, lint, or test command exists yet.
+| Command | What it does |
+|---|---|
+| `npm install` | Installs and builds (the `prepare` script runs `npm run build`) |
+| `npm run build` | `vite build` (browser app to `dist/client`), `tsup` (CLI and server to `dist/cli.js`), then `dist/build-info.json` with the git commit |
+| `npm run dev` | Present `examples/demo.mdx` from source with `tsx`; Vite runs as middleware with hot reload on the same port |
+| `npm test` | Unit and integration tests (Vitest). `tests/integration/cli.test.ts` needs a build first |
+| `npx vitest run tests/unit/lineset.test.ts -t "name"` | One test file, or one test by name |
+| `npm run test:e2e` | Browser tests (Playwright, Chromium). Needs `npm run build` and `npx playwright install chromium` |
+| `npm run test:install` | Clones the committed state into a temporary folder, runs `npm install`, checks `codestage --version` |
+| `npm run lint`, `npm run typecheck` | ESLint (with the import border rule of A-4), TypeScript |
+| `npm run docs:check` | Checks the documents: anchors, links, requirement coverage, Mermaid syntax |
+| `npm run docs:links` | Regenerates the link definition block at the end of each document |
+| `node dist/cli.js examples/demo.mdx` | Runs the built CLI |
 
-Phase P0 of the plan creates the toolchain with the npm scripts `dev`, `build`, `test`, `lint`, and `typecheck` (tests use Vitest; browser tests use Playwright). When P0 lands, replace this section with the real commands, including how to run one test.
+Toolchain versions differ from the first architecture draft; see the A-3 table: TypeScript 6.0 (not 7), tsup 8.5, the `ws` library for the WebSocket, Node.js 22.12 or later.
 
 ## What Codestage is
 
@@ -26,7 +38,7 @@ Read the plan first to find the current phase and task. Each task row links to t
 
 - **IDs are stable.** Never renumber or reuse an ID. Add new IDs at the end of their group (for example `EL-CODE-9` came after `EL-CODE-6`).
 - **Anchors.** An ID is defined with `<a id="run-7"></a>` (lower case) next to its bold name.
-- **Links.** Text refers to an ID as `[RUN-7]`. Each file ends with a block of link definitions below the line `<!-- link definitions: generated, do not edit below this line -->`. Every `[ID]` used in a file needs one line there: `[RUN-7]: SPECIFICATION.md#run-7`, or `[RUN-7]: #run-7` inside the specification itself. The generator script is not in the repository; keep the block correct by hand, sorted, until a script is added.
+- **Links.** Text refers to an ID as `[RUN-7]`. Each file ends with a block of link definitions below the line `<!-- link definitions: generated, do not edit below this line -->`. Every `[ID]` used in a file needs one line there: `[RUN-7]: SPECIFICATION.md#run-7`, or `[RUN-7]: #run-7` inside the specification itself. `npm run docs:links` regenerates the block; `npm run docs:check` verifies it.
 - **Coverage.** Every requirement must appear in the "Implements" column of at least one plan task, and in the coverage table (plan section 3) with exactly the phases of those tasks.
 - **Specification first.** If behaviour differs from the specification, change the specification in the same commit. A new or changed element must also be in the element registry.
 - **Language.** The documents use Simplified Technical English: short sentences, active voice, one term per meaning.
@@ -50,6 +62,6 @@ The full design is in `docs/ARCHITECTURE.md`. These points span several sections
 - **Target platform:** macOS on a company-managed machine with no administrator rights; Linux is the development platform. Do not add a dependency with native code. `node-pty` is the only exception, and it is optional.
 - **Installation is from a git clone** (`git clone`, `npm install`, `npm link`). The `prepare` script builds during `npm install`. There is no publish step.
 - **No network at run time.** The page loads no font, script, or style from another machine.
-- **Node.js 22 or later.**
+- **Node.js 22.12 or later** (Vite 8 needs it).
 
 Risks R-1, R-8, and R-9 in the architecture are not yet settled: the company Mac may block native binaries from npm. P0 includes a fresh installation on the Mac to test this early.

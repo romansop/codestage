@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.codestage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.venv/
+__pycache__/

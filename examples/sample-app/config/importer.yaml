@@ -1,0 +1,19 @@
+# Importer configuration
+service:
+  name: importer
+  log_level: info
+
+retry:
+  max_tries: 4
+  base: 0.5
+  delays:
+    - 0.5
+    - 1.0
+    - 2.0
+
+sources:
+  - name: customers
+    path: data/customers.csv
+  - name: orders
+    path: data/orders.csv
+    schedule: hourly

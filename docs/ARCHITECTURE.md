@@ -76,16 +76,15 @@ The same pipeline serves the three commands `present`, `check`, and `rehearse`. 
 <a id="a-3"></a>
 ## A-3 Technology stack
 
-Versions are the current releases on 2026-12-17. [P0] pins them in `package.json`.
+Versions are the current releases on 2026-12-17. [P0] pins them in `package.json`. Where [P0] chose another version or library, the table says why.
 
 | Area | Library | Version | Use |
 |---|---|---|---|
-| Runtime | Node.js | ≥ 22 | [NFR-3] |
-| Language | TypeScript | 7.0 | All code |
+| Runtime | Node.js | ≥ 22.12 | [NFR-3]. Vite 8 needs 22.12 |
+| Language | TypeScript | 6.0 | All code. Not 7.0: `typescript-eslint` 8 accepts TypeScript below 6.1 only ([R-6]) |
 | Server | fastify | 5.12 | HTTP server |
 | | @fastify/static | 11.0 | Serves the built frontend |
-| | @fastify/websocket | 11.3 | WebSocket endpoint |
-| | @fastify/cookie | 11.1 | Session cookie |
+| | ws | 8.23 | WebSocket endpoint. The server routes the upgrade itself, so that Vite can share the port in development ([R-3]). The session cookie needs no library |
 | | @fastify/middie | 9.4 | Hosts the Vite middleware in development only |
 | CLI | commander | 15.1 | Command parsing |
 | | open | 11.0 | Opens the browser |
@@ -111,7 +110,7 @@ Versions are the current releases on 2026-12-17. [P0] pins them in `package.json
 | | @tanstack/react-virtual | 3.15 | Long output lists |
 | Tests | vitest | 5.1 | Unit and integration tests |
 | | @playwright/test | 1.66 | Browser tests |
-| Build | tsup, tsx | 9.0, 4.23 | Server build; development runner |
+| Build | tsup, tsx | 8.5, 4.23 | Server build; development runner. Not tsup 9: it needs Node.js 22.18 or 24.11 |
 
 External programs: `git` (for `diff` blocks) and the shell of the user.
 
@@ -530,7 +529,7 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 - **Version ([CLI-9]).** The build writes the git commit into `dist`. `--version` prints the version of `package.json` and that commit.
 - **Package fields.** `bin`: `codestage` → `dist/cli.js`. `engines.node`: `>=22`. `node-pty` is in `optionalDependencies`, so a failed install of it does not fail the install of Codestage ([NFR-10]).
 - **Platforms ([NFR-4], [NFR-5]).** macOS: `node-pty` installs its ready-made binary; no compiler. Linux: `node-pty` compiles from source; it needs a C++ compiler and Python. The build tools install their own ready-made binaries on both platforms; see [R-9].
-- **Development.** `npm run dev` starts the server with `tsx`. The server creates a Vite server in middleware mode and mounts it with `@fastify/middie`. Page, API, WebSocket, and hot reload use one port. See [R-3].
+- **Development.** `npm run dev` starts the server with `tsx`. The server creates a Vite server in middleware mode and mounts it with `@fastify/middie`. Requests to `/api/` go past Vite. The server handles the WebSocket upgrade for `/ws` and leaves other upgrades to the hot reload socket of Vite. Page, API, WebSocket, and hot reload use one port. See [R-3].
 
 ---
 
@@ -557,10 +556,10 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 |---|---|---|---|
 | <a id="r-1"></a>**R-1** | The security software of the company Mac blocks the `node-pty` binary, because its signature names no publisher | No `terminal` block on that Mac | The terminal is optional ([D-7]). A one-minute test on the Mac settles it; see [P5] |
 | <a id="r-2"></a>**R-2** | Authors write `<` before a letter in normal text, for example `List<int>` | Parse error | The diagnostic has the line and a hint to use inline code. The skill has a rule for it ([AGT-1]) |
-| <a id="r-3"></a>**R-3** | In development, the hot reload WebSocket of Vite and the WebSocket of Codestage conflict on one HTTP server | Development setup only | Route upgrades by path. Fallback: hot reload on a second port, in development only. Users are not affected |
+| <a id="r-3"></a>**R-3** | In development, the hot reload WebSocket of Vite and the WebSocket of Codestage conflict on one HTTP server | Development setup only | **Settled in [P0]:** the server routes upgrades by path; both sockets work on one port. A browser test verifies it |
 | <a id="r-4"></a>**R-4** | Masking misses a secret in a format that no pattern covers | A secret shows on the shared screen | Rehearse shows the real output before the demo. The `mask` field adds patterns. The documentation states the limit |
 | <a id="r-5"></a>**R-5** | A very large diff or output makes the page slow | Slow slide | Size limits ([RUN-9]); virtual lists; a diff with many files starts collapsed |
-| <a id="r-6"></a>**R-6** | The toolchain has new major versions (TypeScript 7, Vite 8) that some tools may not yet support | Build problems | [P0] builds and packs the empty project first. Fallback: pin the previous major version |
+| <a id="r-6"></a>**R-6** | The toolchain has new major versions (TypeScript 7, Vite 8) that some tools may not yet support | Build problems | **Settled in [P0]:** TypeScript 7 does not work with `typescript-eslint`, so TypeScript is pinned to 6.0. Vite 8 works |
 | <a id="r-7"></a>**R-7** | A recording contains data that must not go to git | Data leak through a commit | `codestage init` adds `.codestage/` to `.gitignore`. Masking runs before the write ([REH-4]) |
 | <a id="r-8"></a>**R-8** | `npm install` in the clone downloads the dependencies from an npm registry. The company network can block the public registry | Installation fails on the Mac | Use the registry mirror of the company. [P0] tests a fresh installation on the Mac early |
 | <a id="r-9"></a>**R-9** | The build runs on the Mac during installation. The build tools (Vite, tsup, TypeScript 7) contain native programs with no publisher signature, as `node-pty` does ([R-1]) | Installation fails on the Mac | [P0] tests a fresh installation on the Mac early. Fallback: a `release` branch that contains the built `dist` folder. The Mac then installs only the run-time dependencies, which are JavaScript and WebAssembly, except `node-pty` |
@@ -586,6 +585,8 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 | `yaml` 2.9, `parseDocument` with a line counter | Finds a key path and its line range in YAML and in JSON, also in JSON that is indented with tabs. List items work by number. A missing key gives the list of the keys that exist | [EL-CODE-8], [D-9] |
 | `remark-parse` on a Markdown file | Finds a heading by its text and the end of its section. A `#` line inside a code block is not taken as a heading | [EL-CODE-9], [D-9] |
 | `node-pty` 1.1.0 on Linux | Compiles from source and runs a shell | [D-7] |
+| Development mode with Vite 8 middleware in Fastify ([P0]) | The page, the API, the Codestage WebSocket, and the Vite hot reload socket work on one port. Without a path rule, the page fallback of Vite answers `/api/` requests with the HTML page | [D-1], [R-3] |
+| TypeScript 7.0 with `typescript-eslint` 8.76 ([P0]) | `typescript-eslint` accepts TypeScript below 6.1 only. TypeScript 6.0.3 works with all tools | [R-6] |
 | `node-pty` 1.1.0 package content | Ready-made binaries for macOS (Apple Silicon: signature with no publisher; Intel: no signature) and Windows. None for Linux. `spawn-helper` has no execute permission | [A-11], [R-1] |
 
 <!-- link definitions: generated, do not edit below this line -->
@@ -606,6 +607,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [CLI-5]: SPECIFICATION.md#cli-5
 [CLI-6]: SPECIFICATION.md#cli-6
 [CLI-9]: SPECIFICATION.md#cli-9
+[D-1]: #d-1
 [D-3]: #d-3
 [D-4]: #d-4
 [D-5]: #d-5
@@ -663,6 +665,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [R-1]: #r-1
 [R-2]: #r-2
 [R-3]: #r-3
+[R-6]: #r-6
 [R-9]: #r-9
 [REH-1]: SPECIFICATION.md#reh-1
 [REH-2]: SPECIFICATION.md#reh-2

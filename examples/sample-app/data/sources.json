@@ -1,0 +1,11 @@
+{
+	"sources": [
+		{ "name": "customers", "format": "csv", "rows": 1200 },
+		{ "name": "orders", "format": "csv", "rows": 8450 },
+		{ "name": "archive", "format": "json", "rows": 0 }
+	],
+	"defaults": {
+		"batch_size": 500,
+		"retry": { "max_tries": 4, "base": 0.5 }
+	}
+}

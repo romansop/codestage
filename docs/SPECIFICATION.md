@@ -457,7 +457,7 @@ Design: [A-3], [A-18], [A-19]. Plan: [P0], [P1], [P2], [P5], [P6], [P7].
 
 - <a id="nfr-1"></a>**NFR-1** Codestage runs as one process and uses one port for the page, the API, and the WebSocket.
 - <a id="nfr-2"></a>**NFR-2** After installation, one command starts Codestage: `codestage <file>`. It needs no configuration file.
-- <a id="nfr-3"></a>**NFR-3** Codestage runs on Node.js 22 or later.
+- <a id="nfr-3"></a>**NFR-3** Codestage runs on Node.js 22.12 or later. The build tools need this version.
 - <a id="nfr-4"></a>**NFR-4** Supported platforms: macOS on Apple Silicon and Intel (the primary target), and Linux.
 - <a id="nfr-5"></a>**NFR-5** Installation on macOS needs no administrator rights and no compiler. The terminal library is the only part with native code.
 - <a id="nfr-6"></a>**NFR-6** For a demo of 30 slides, the first slide is visible within 2 seconds after the server starts.
