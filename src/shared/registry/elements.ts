@@ -302,6 +302,7 @@ Mention ticket IMP-311 here.
     name: 'image',
     kind: 'markdown',
     summary: 'A picture from a project file, for example a screenshot, in Markdown image syntax',
+    syntax: '![alt text](path "title")',
     spec: ['EL-IMG-1', 'EL-IMG-2', 'EL-IMG-3', 'EL-IMG-4', 'EL-IMG-5'],
     attributes: {},
     body: 'none',
@@ -312,8 +313,28 @@ Mention ticket IMP-311 here.
       'Alone in its paragraph, the image shows as a block with a header and full screen (f). Inside a sentence, it shows at the height of the text',
       'The header shows the title, else the alt text. An image without alt text gives a warning',
       'Write the path in the image: a reference-style image (![alt][name]) is an error',
+      'Give an SVG file width and height attributes, or a viewBox; the block scales the picture to the slide width at most',
     ],
     example: `![The import report after the sync](docs/report.png "Import report")`,
+  },
+  {
+    name: 'table',
+    kind: 'markdown',
+    summary: 'A Markdown table in GitHub style, for comparisons and facts',
+    syntax: '| Head | Head |, then |:---|---:|, then one line per row',
+    spec: ['FMT-2'],
+    attributes: {},
+    body: 'none',
+    rules: [
+      'The second line separates the header from the rows: :--- aligns a column left, :---: centres it, ---: aligns it right',
+      'Cells can hold bold, italic, inline code, links, and inline images. Write | in a cell as \\|',
+      'A table works inside Columns, Tabs, and Step',
+      'For data that a command prints, use a run block instead: a JSON list of objects shows as a table with search',
+    ],
+    example: `| Metric | Before | After |
+|:---|---:|---:|
+| Failed imports per day | 41 | 3 |
+| Mean retry delay | 0 s | 1.5 s |`,
   },
 ];
 

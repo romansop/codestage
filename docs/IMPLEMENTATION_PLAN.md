@@ -267,6 +267,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P7-T6 | Update path: the script `npm run update`; installation and update instructions | [NFR-12] | [A-18], [R-8] | S |
 | P7-T7 | README with installation, a first demo, and the security notes | — | — | S |
 | P7-T8 | Images: Markdown image syntax for screenshots and pictures from project files, as `data:` URLs in the document; registry entry; a screenshot slide in the tour. Added after the first review of the tour | [EL-IMG-1], [EL-IMG-2], [EL-IMG-3], [EL-IMG-4], [EL-IMG-5] | [A-6], [A-7], [A-15] | S |
+| P7-T9 | Agent guide: `/llms.txt` and `/llms-full.txt` in present mode, built from the skill, the registry, the shared shortcut table, and the example demo; served without the cookie; an agent trial with only the guide | [AGT-5], [SEC-2] | [A-8], [A-17] | S |
 
 **Exit criteria:**
 - The acceptance test of [AGT-4] passes.
@@ -284,6 +285,8 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P7-T5 | Linux: `npm run test:install` clones, installs, runs `check`, then `init`, `check`, and present mode in an empty folder. `tests/e2e/p7-offline.spec.ts` shows that the page makes no request to another machine ([NFR-8]). macOS (GitHub CI, Apple Silicon): the same installation test passes; no administrator rights and no compiler. On the macOS runner, the first slide of 30 shows after 759 ms. Company Mac: deferred to the owner of the Mac (see the steps of P5-T5) |
 | P7-T6 | `npm run update` runs `git pull --ff-only` and `npm install`. The README describes installation and update |
 | P7-T7 | `README.md`: installation, a first demo, the agent skill, the shortcuts, the security notes |
+| P7-T8 | Images work as specified in section 6.9; `tests/integration/images.test.ts` and `tests/e2e/p7-images.spec.ts` test them. The tour has a screenshot slide |
+| P7-T9 | Third agent trial (2026-12-17): a new agent session got only the address of `/llms.txt` and a git copy of the sample app. It wrote a demo of 8 slides with a diff, code by symbol, a diagram, an image that it drew itself, a table, and live runs. `check` passed on the first run, `rehearse` passed 2 of 2 runs on the first run. From its notes, the guide now puts the template and the common mistakes after the steps, shows a sample diagnostic, has a `table` entry, and says what to do when the sprint broke a command |
 
 ---
 
@@ -337,8 +340,9 @@ Suggested order, by value for a demo and by cost.
 | [CLI-7], [CLI-8] | [P7] |
 | [AGT-1], [AGT-2] | [P1], [P7] |
 | [AGT-3] | [P1] |
-| [AGT-4] | [P7] |
-| [SEC-1] to [SEC-3] | [P0] |
+| [AGT-4], [AGT-5] | [P7] |
+| [SEC-1], [SEC-3] | [P0] |
+| [SEC-2] | [P0], [P7] |
 | [SEC-6] | [P1] |
 | [SEC-4], [SEC-7] | [P2] |
 | [SEC-5] | [P2], [P5] |
@@ -409,6 +413,7 @@ The test passes when it prints `pty-ok`.
 [AGT-2]: SPECIFICATION.md#agt-2
 [AGT-3]: SPECIFICATION.md#agt-3
 [AGT-4]: SPECIFICATION.md#agt-4
+[AGT-5]: SPECIFICATION.md#agt-5
 [CLI-1]: SPECIFICATION.md#cli-1
 [CLI-2]: SPECIFICATION.md#cli-2
 [CLI-3]: SPECIFICATION.md#cli-3

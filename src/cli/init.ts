@@ -1,7 +1,7 @@
 // codestage init (CLI-7) and codestage skill (CLI-8).
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { packageRoot } from '../server/paths';
+import { skillFile } from '../server/llms';
 
 /**
  * The template has the standard sections of a sprint demo: goal, what changed, architecture, live demo,
@@ -103,9 +103,7 @@ export function runInit(file: string): number {
   return 0;
 }
 
-export function skillFile(): string {
-  return join(packageRoot(), 'skill', 'SKILL.md');
-}
+export { skillFile };
 
 export function runSkill(flags: { install?: string | boolean }): number {
   const src = skillFile();

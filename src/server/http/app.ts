@@ -19,6 +19,8 @@ export interface AppHost {
   recording(key: string): Promise<Recording | null>;
   connect(ws: WebSocket): void;
   health(): Record<string, unknown>;
+  /** The agent guide (AGT-5). */
+  llms(): string;
 }
 
 export interface AppOptions {
@@ -31,6 +33,7 @@ export interface AppOptions {
 }
 
 export const LOOPBACK = '127.0.0.1';
+const GUIDE_PATHS = new Set(['/llms.txt', '/llms-full.txt']);
 const RECORDING_KEY = /^[A-Za-z0-9_-]{1,80}-[0-9a-f]{12}$/;
 
 const UNAUTHORIZED_PAGE = `<!doctype html><meta charset="utf-8"><title>Codestage</title>
@@ -50,6 +53,8 @@ export async function createApp(opts: AppOptions): Promise<FastifyInstance> {
       return reply.code(403).type('text/plain').send('Host not allowed');
     }
     const url = new URL(req.url, 'http://localhost');
+    // The agent guide is static documentation with no project data: no cookie needed (AGT-5, SEC-2).
+    if (req.method === 'GET' && GUIDE_PATHS.has(url.pathname)) return;
     if (req.method === 'GET' && url.pathname === '/' && url.searchParams.has('t')) {
       const t = url.searchParams.get('t') ?? '';
       if (!safeEqual(t, auth.token)) return reply.code(401).type('text/html').send(UNAUTHORIZED_PAGE);
@@ -90,6 +95,9 @@ export async function createApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   app.get('/api/health', async () => host.health());
+  for (const path of GUIDE_PATHS) {
+    app.get(path, async (_req, reply) => reply.type('text/markdown; charset=utf-8').send(host.llms()));
+  }
   app.get('/api/document', async () => host.document());
   app.get<{ Params: { key: string } }>('/api/recordings/:key', async (req, reply) => {
     if (!RECORDING_KEY.test(req.params.key)) return reply.code(400).send({ error: 'invalid key' });
@@ -109,7 +117,8 @@ export async function createApp(opts: AppOptions): Promise<FastifyInstance> {
     });
     // API routes go past Vite; its page fallback would answer them with index.html.
     app.use((req: { url?: string }, res: unknown, next: () => void) => {
-      if ((req.url ?? '').startsWith('/api/')) return next();
+      const path = (req.url ?? '').split('?')[0] ?? '';
+      if (path.startsWith('/api/') || GUIDE_PATHS.has(path)) return next();
       (vite.middlewares as unknown as (a: unknown, b: unknown, c: () => void) => void)(req, res, next);
     });
     app.addHook('onClose', async () => vite.close());

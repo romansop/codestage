@@ -19,6 +19,8 @@ export interface ElementDef {
   /** markdown: written in Markdown syntax, not as a fence or a tag (the image). */
   kind: 'block' | 'component' | 'markdown';
   summary: string;
+  /** Syntax line for a markdown element; blocks and components build theirs from the attributes. */
+  syntax?: string;
   /** Requirement IDs of docs/SPECIFICATION.md. */
   spec: readonly string[];
   attributes: Record<string, AttrDef>;

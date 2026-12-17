@@ -14,10 +14,10 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 
 ## Steps
 
-1. **Collect the changes.** Read `git log` and `git diff` of the sprint, the changed files, and the commands of the application (`--help`). **Run each command that you plan to show.** Use the program name that works on this machine (`python3` or `python`; with a virtual environment, set `venv` in the front matter). When a command fails and the failure is not the point of the demo, tell the user: it is a bug to fix before the meeting, not a slide.
+1. **Collect the changes.** Read `git log` and `git diff` of the sprint, the changed files, and the commands of the application (`--help`). Find the commands of the application in its `--help` and its README; do not copy commands from the examples of this guide. **Run each command that you plan to show.** Use the program name that works on this machine (`python3` or `python`; with a virtual environment, set `venv` in the front matter). When a command fails and the failure is not the point of the demo, do not change the application code: tell the user the command, the error, and the file and line that cause it. It is a bug to fix before the meeting, not a slide. Show only commands that work, and say in a `<Callout>` or in `<Notes>` what is missing.
 2. **Write the file**, for example `demos/sprint-42.mdx` (`codestage init <file>` writes a template). One slide per idea. Refer to code with `code` blocks and `symbol=`; do not copy code into the demo. `codestage elements <name>` prints the reference of one element.
 3. **Run `codestage check <file>`.** Correct every error. Each diagnostic has a line, a rule, and a hint. Repeat until there are no errors.
-4. **Run `codestage rehearse <file>`.** It runs the `setup` commands, then each `run` block in file order, and records the output in `.codestage/` next to the demo file. In the meeting, a block that fails offers this recording. Correct the commands that fail. Set `expect=<exit code>` only when the demo shows a failure on purpose (an error message, a refused input); never set it to make an unexpected failure pass. The exit code of `rehearse` is 0 only when all runs pass. The recordings are local files: keep `.codestage/` out of git (`codestage init` adds it to `.gitignore`).
+4. **Run `codestage rehearse <file>`.** It runs the `setup` commands, then each `run` block in file order, and records the output in `.codestage/` next to the demo file. In the meeting, a block that fails offers this recording. Correct the commands that fail. Set `expect=<exit code>` only when the demo shows a failure on purpose (an error message, a refused input); never set it to make an unexpected failure pass. A run passes when its exit code equals `expect` (default 0): with `expect=2`, the report shows `pass` with exit 2. The exit code of `rehearse` is 0 only when all runs pass. Rehearse writes a `.gitignore` into `.codestage/`, so git ignores the recordings with no other step.
 5. Tell the user to present with `codestage <file>`.
 
 ## Choosing elements
@@ -31,6 +31,7 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 | A command that the audience may want changed (another input file, another flag) | `run editable`. Use it for one or two runs at most; fixed runs are safer |
 | An interactive program, a prompt, a REPL | `terminal` (the body waits in the prompt; the presenter presses Enter). It can be off on some machines; then the block shows its body only |
 | A screenshot of the application, a UI, or a chart | An image: `![What it shows](docs/screenshots/report.png "Title")`, alone in its paragraph. Save the picture in the project; web addresses are an error |
+| A comparison, a list of facts, numbers by category | A Markdown table (GitHub style). `:---`, `:---:`, `---:` align a column left, centre, right |
 | A data or configuration file as data | `output file=…` (JSON or YAML as a tree or a table), or `code file=… symbol=…` to show the text |
 | Points that appear one by one | `<Step>`. A step can hold text, lists, and blocks |
 | Before and after | `<Tabs>` with two `<Tab label=…>` |
@@ -49,7 +50,7 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 - **Paths** in `file=` are relative to the project root. The root is the front matter `root` (relative to the demo file, or absolute). Without it, the root is the nearest folder with `.git`, from the folder of the demo file upwards. A demo in `demos/` of a git project needs no `root`. Paths must stay inside the root. Commands also run in the root, unless `cwd` says otherwise.
 - **Indentation:** blocks and text inside `<Col>`, `<Tab>`, `<Step>` can be indented; Codestage reads them the same way.
 - **Slides without a heading** get the title "Slide N". Start each slide with a `#` heading.
-- **Size of a slide:** one slide shows on one screen. Use at most two large blocks per slide (a `code`, `diff`, `run`, `terminal`, `output`, or `mermaid` block), or two blocks in `<Columns>`. Put more runs on more slides. A demo of 6 to 12 slides fits a sprint review of 10 to 15 minutes.
+- **Size of a slide:** one slide shows on one screen. Use at most two large blocks per slide, or two blocks in `<Columns>`. Large blocks are `code`, `diff`, `run`, `terminal`, `output`, `mermaid`, and an image alone in its paragraph. `check` does not count them: it cannot see the screen. Put more runs on more slides. A demo of 6 to 12 slides fits a sprint review of 10 to 15 minutes.
 - **Block IDs:** set `id=` on `run` blocks that the presenter talks about, for stable recordings. IDs are unique.
 
 ### What `symbol=` shows
@@ -64,11 +65,22 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 
 ### What `check` does
 
-`check` parses the file, checks every element and attribute, reads every referenced file and symbol, and validates the Mermaid syntax. For a `diff` with `range=`, it runs `git diff`, so an unknown branch or revision is an error. It warns when a `highlight=` line is outside the shown part (`highlight-range`), when no shown line contains the `mark=` text (`mark-not-found`), and when a `code` block has more than 40 lines. It does not run commands and it does not draw anything: after `check` passes, open the demo (`codestage <file>`) and look at each slide.
+`check` parses the file, checks every element and attribute, reads every referenced file and symbol, and validates the Mermaid syntax. For a `diff` with `range=`, it runs `git diff`, so an unknown branch or revision is an error. It warns when a `highlight=` line is outside the shown part (`highlight-range`), when no shown line contains the `mark=` text (`mark-not-found`), and when a `code` block has more than 40 lines. It does not run commands and it does not draw anything: after `check` passes, open the demo (`codestage <file>`) and look at each slide. A wrong program name (`python` on a machine with only `python3`) shows only in `rehearse`.
+
+Each diagnostic has the file, the line, the column, the severity, the message, the rule in brackets, and a hint. The last line counts them; the exit code is 1 when there is an error:
+
+```text
+demos/sprint.mdx:12:1: error: Unknown element <Colums> [unknown-element]
+  hint: Valid components: Columns, Col, Tabs, Tab, Step, Callout, Ref, Notes. Did you mean <Columns>?
+
+demos/sprint.mdx: 6 slides, 9 blocks, 1 error, 0 warnings
+```
+
+`check --json` prints the same as JSON: `{ "file", "root", "slides", "errors", "warnings", "diagnostics": [{ "severity", "rule", "message", "hint", "line", "column" }] }`.
 
 ### What a `diff` shows
 
-`range=` takes any git revision range: `main..HEAD`, `main..feature`, `HEAD~3`, a commit. The diff viewer shows changed, added, deleted, and renamed files; a rename shows the old and the new path. `file=` limits the diff to some paths. Without `file=`, all changed files show, with a file list: limit large diffs.
+`range=` takes any git revision range: `main..HEAD`, `main..feature`, `HEAD~3`, a commit. `main..HEAD` is the usual choice for the sprint branch; it compares with the branch that is checked out, so name the branch (`main..feature`) when another branch may be checked out at the meeting. `main...HEAD` (three dots) shows only the changes of the branch since it left `main`. The diff viewer shows changed, added, deleted, and renamed files; a rename shows the old and the new path. `file=` limits the diff to some paths. Without `file=`, all changed files show, with a file list: limit large diffs.
 
 ### Front matter
 
@@ -440,9 +452,29 @@ Markdown syntax: no attributes, no fence.
 - Alone in its paragraph, the image shows as a block with a header and full screen (f). Inside a sentence, it shows at the height of the text.
 - The header shows the title, else the alt text. An image without alt text gives a warning.
 - Write the path in the image: a reference-style image (![alt][name]) is an error.
+- Give an SVG file width and height attributes, or a viewBox; the block scales the picture to the slide width at most.
 
 ````mdx
 ![The import report after the sync](docs/report.png "Import report")
+````
+
+### table
+
+A Markdown table in GitHub style, for comparisons and facts.
+
+`` | Head | Head |, then |:---|---:|, then one line per row ``
+
+Markdown syntax: no attributes, no fence.
+- The second line separates the header from the rows: :--- aligns a column left, :---: centres it, ---: aligns it right.
+- Cells can hold bold, italic, inline code, links, and inline images. Write | in a cell as \|.
+- A table works inside Columns, Tabs, and Step.
+- For data that a command prints, use a run block instead: a JSON list of objects shows as a table with search.
+
+````mdx
+| Metric | Before | After |
+|:---|---:|---:|
+| Failed imports per day | 41 | 3 |
+| Mean retry delay | 0 s | 1.5 s |
 ````
 
 ### HTML tags

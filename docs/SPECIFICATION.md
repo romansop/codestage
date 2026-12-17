@@ -138,6 +138,7 @@ Design: [A-5], [A-6], [A-15]. Plan: [P1], [P2], [P4], [P5].
 | `output` | block | Static data in the output viewer | [6.7](#67-output) |
 | `Columns`, `Tabs`, `Step`, `Callout`, `Ref`, `Notes` | component | Layout, reveal, references, speaker notes | [6.8](#68-components) |
 | image | Markdown | Picture from a project file, for example a screenshot | [6.9](#69-images) |
+| table | Markdown | GitHub table ([FMT-2]) | [5.1](#51-file) |
 
 ### 6.1 Snippet
 
@@ -452,6 +453,7 @@ Design: [A-5], [A-6]. Plan: [P1], [P7].
 - <a id="agt-2"></a>**AGT-2** The element reference has one source: the element registry in the code. The `elements` command, the validation, and the reference in the skill all come from it. A test fails when the skill differs from the registry.
 - <a id="agt-3"></a>**AGT-3** Each diagnostic has a rule name, a position (line and column), a message, and a hint that says how to correct the file. An agent can correct the file from the diagnostics alone.
 - <a id="agt-4"></a>**AGT-4** An agent that has only the skill and the project can write a valid demo. Acceptance test: a new agent session writes a demo of the sample project; `check` passes after at most two correction rounds.
+- <a id="agt-5"></a>**AGT-5** In present mode, the server serves a complete guide for AI agents at `/llms.txt`, in Markdown, after the convention of llmstxt.org. `/llms-full.txt` serves the same text. The guide holds everything that an agent needs to write a demo with no other source: the steps, the format rules, the reference of all elements (from the registry, [AGT-2]), the front matter, the command line, the keys of the presentation, the output viewer, the limits, the common mistakes, a template, and a complete example. The guide contains no data of the current project. `present` prints its address next to the address of the page.
 
 ## 13. Security
 
@@ -460,7 +462,7 @@ Design: [A-17], [A-14], [D-11]. Plan: [P0], [P1], [P2], [P5].
 **Trust model.** A demo file can run commands. Treat it like a shell script: open only demo files from a source that you trust. The requirements below protect the presenter from other programs and web pages, not from the demo file.
 
 - <a id="sec-1"></a>**SEC-1** The server accepts connections only on the loopback address `127.0.0.1`.
-- <a id="sec-2"></a>**SEC-2** The server creates a random session token at start. The URL that it prints contains the token. The browser exchanges it for a cookie. Each request and each WebSocket connection without the valid cookie is refused.
+- <a id="sec-2"></a>**SEC-2** The server creates a random session token at start. The URL that it prints contains the token. The browser exchanges it for a cookie. Each request and each WebSocket connection without the valid cookie is refused. The only exception is the agent guide (`/llms.txt`, `/llms-full.txt`, [AGT-5]): it is static documentation with no project data, so an agent can fetch it without the cookie. The Host check of [SEC-3] still applies to it.
 - <a id="sec-3"></a>**SEC-3** The server refuses a request whose `Host` header is not its own address, and a WebSocket connection whose `Origin` header is not its own origin.
 - <a id="sec-4"></a>**SEC-4** For a fixed run, the browser sends only the block ID. The server takes the command from its own copy of the demo file.
 - <a id="sec-5"></a>**SEC-5** With `--locked`, the server refuses editable runs and terminal sessions, and the page does not show these controls.
@@ -614,6 +616,8 @@ python -m importer --help
 [A-18]: ARCHITECTURE.md#a-18
 [A-19]: ARCHITECTURE.md#a-19
 [A-20]: ARCHITECTURE.md#a-20
+[AGT-2]: #agt-2
+[AGT-5]: #agt-5
 [CLI-3]: #cli-3
 [D-4]: ARCHITECTURE.md#d-4
 [D-11]: ARCHITECTURE.md#d-11
@@ -623,6 +627,7 @@ python -m importer --help
 [EL-CODE-9]: #el-code-9
 [EL-SNIP-1]: #el-snip-1
 [EL-SNIP-2]: #el-snip-2
+[FMT-2]: #fmt-2
 [FMT-10]: #fmt-10
 [FMT-11]: #fmt-11
 [NFR-8]: #nfr-8
@@ -646,6 +651,7 @@ python -m importer --help
 [RUN-4]: #run-4
 [RUN-7]: #run-7
 [RUN-13]: #run-13
+[SEC-3]: #sec-3
 [SEC-5]: #sec-5
 [SEC-7]: #sec-7
 [UI-4]: #ui-4

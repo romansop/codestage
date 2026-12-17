@@ -27,7 +27,10 @@ export async function presentCommand(file: string, flags: PresentFlags): Promise
   if (server.port !== flags.port) {
     process.stdout.write(`Port ${flags.port} is in use; using port ${server.port}.\n`);
   }
-  process.stdout.write(`Codestage is running. Open this address:\n\n  ${server.url}\n\nPress Ctrl+C to stop.\n`);
+  const guide = `${new URL(server.url).origin}/llms.txt`;
+  process.stdout.write(
+    `Codestage is running. Open this address:\n\n  ${server.url}\n\nGuide for AI agents (no sign-in needed):\n\n  ${guide}\n\nPress Ctrl+C to stop.\n`,
+  );
   if (flags.open) {
     try {
       const { default: open } = await import('open');

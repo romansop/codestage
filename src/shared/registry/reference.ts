@@ -18,7 +18,7 @@ export function attrTypeLabel(def: AttrDef): string {
 }
 
 export function syntaxOf(el: ElementDef): string {
-  if (el.kind === 'markdown') return '![alt text](path "title")';
+  if (el.kind === 'markdown') return el.syntax ?? el.name;
   const attrs = Object.entries(el.attributes)
     .map(([n, d]) => (d.type === 'flag' ? `[${n}]` : d.required ? `${n}=…` : `[${n}=…]`))
     .join(' ');

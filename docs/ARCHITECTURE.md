@@ -325,7 +325,7 @@ interface RecordingInfo { key: string; recordedAt: string; exitCode: number; dur
 <a id="a-8"></a>
 ## A-8 HTTP API
 
-All routes except the token exchange require the session cookie ([A-17]).
+All routes except the token exchange and the agent guide require the session cookie ([A-17]).
 
 | Method and path | Purpose |
 |---|---|
@@ -334,6 +334,7 @@ All routes except the token exchange require the session cookie ([A-17]).
 | `GET /api/document` | The current `DemoDocument` ([A-7]) |
 | `GET /api/recordings/:key` | One recording ([A-13]) |
 | `GET /api/health` | Server version and state. Used by tests |
+| `GET /llms.txt`, `GET /llms-full.txt` | The agent guide ([AGT-5]), `text/markdown`. No cookie needed. `src/shared/llms.ts` builds it once at start from the skill file (with the element reference of the registry), the shared shortcut table, and `examples/demo.mdx`. It contains no project data |
 | `GET /ws` | WebSocket upgrade ([A-9]) |
 
 The API has no route that takes a file path ([SEC-6]).
@@ -617,6 +618,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [AGT-1]: SPECIFICATION.md#agt-1
 [AGT-2]: SPECIFICATION.md#agt-2
 [AGT-3]: SPECIFICATION.md#agt-3
+[AGT-5]: SPECIFICATION.md#agt-5
 [CLI-4]: SPECIFICATION.md#cli-4
 [CLI-5]: SPECIFICATION.md#cli-5
 [CLI-6]: SPECIFICATION.md#cli-6

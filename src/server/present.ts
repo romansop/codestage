@@ -1,4 +1,5 @@
 // Present mode: one server, one port, one document (CLI-1, D-1).
+import { agentGuide } from './llms';
 import { resolve } from 'node:path';
 import type { WebSocket } from 'ws';
 import type { DemoDocument, Recording, RecordingInfo } from '../shared/model';
@@ -201,6 +202,7 @@ export async function startPresent(opts: PresentOptions): Promise<RunningServer>
     recording: (key) => session.loadRecording(key),
     connect: (ws) => session.connect(ws),
     health: () => session.health(),
+    llms: () => agentGuide(),
   };
 
   const port = await findFreePort(opts.port);

@@ -31,6 +31,20 @@ describe('HTTP authentication', () => {
     expect((await rawGet(port, '/api/document')).status).toBe(401);
   });
 
+  it('serves the agent guide without the cookie, but not to a wrong Host (AGT-5, SEC-2, SEC-3)', async () => {
+    for (const path of ['/llms.txt', '/llms-full.txt']) {
+      const res = await rawGet(port, path);
+      expect(res.status, path).toBe(200);
+      expect(res.headers['content-type']).toContain('text/markdown');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+      expect(res.body.startsWith('# Codestage\n')).toBe(true);
+    }
+    expect((await rawGet(port, '/llms.txt', { host: `evil.example:${port}` })).status).toBe(403);
+    // Only the guide is open: a similar path still needs the cookie.
+    expect((await rawGet(port, '/llms.txt.map')).status).toBe(401);
+    expect((await rawGet(port, '/LLMS.TXT')).status).toBe(401);
+  });
+
   it('refuses a wrong token', async () => {
     const res = await rawGet(port, '/?t=00000000000000000000000000000000');
     expect(res.status).toBe(401);

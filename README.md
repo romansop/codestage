@@ -52,6 +52,10 @@ Before the meeting, run `codestage rehearse demos/sprint.mdx`. It runs each comm
 
 ### Let an agent write the demo
 
+While `codestage <file>` runs, the server also serves a complete guide for AI agents at `http://127.0.0.1:4400/llms.txt` (the port of your server). It needs no sign-in and holds no data of your project. Tell the agent: "Read http://127.0.0.1:4400/llms.txt and build our sprint demo." The agent writes the file, and the open page updates on each save.
+
+Without a running server, install the skill instead:
+
 ```sh
 codestage skill --install    # copies the skill to .claude/skills/codestage/SKILL.md
 ```
