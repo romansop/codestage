@@ -220,6 +220,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | Machine | Result | Date |
 |---|---|---|
 | Linux x64, Node.js 24.4 (development machine) | `node-pty` 1.1.0 has no prebuilt binary for Linux. Its install script falls back to `node-gyp rebuild`, which needs `g++`, `make`, and Python. After the build, a `terminal` block runs `python3 -m importer ask`; the browser test passes | 2026-12-17 |
+| Package contents, checked on Linux | `node-pty` 1.1.0 ships prebuilt binaries in `prebuilds/darwin-arm64` and `prebuilds/darwin-x64`: `pty.node` (a Mach-O bundle) and `spawn-helper` (a Mach-O executable). So `npm install` on macOS needs no compiler ([NFR-5]). The package stores `spawn-helper` without the execute bit; `loadPty` sets it before the first load. npm unpacks the binaries itself, so macOS gives them no quarantine attribute. A company policy tool (for example an allow list of binaries) can still block them: only the Mac test answers this | 2026-12-17 |
 | Company Mac | Not done yet. Steps: `git clone`, `npm install`, `npm link`, then `codestage examples/demo.mdx` and open the last slide. Record here: does the terminal start, or which message does the block show? | — |
 
 ---
