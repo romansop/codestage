@@ -409,6 +409,7 @@ Design: [A-15], [A-16]. Plan: [P1], [P4], [P5], [P6].
 | `v` | Switch between slide view and scroll view |
 | `p` | Open the presenter window |
 | `f` | Full screen for the block under the pointer |
+| `r` | Run the first visible `run` block of the slide that has no output yet ([RUN-13]) |
 | `t` | Switch theme |
 | `+`, `-`, `0` | Font larger, smaller, reset |
 | `?` | Help |
@@ -627,6 +628,7 @@ python -m importer --help
 [RUN-3]: #run-3
 [RUN-4]: #run-4
 [RUN-7]: #run-7
+[RUN-13]: #run-13
 [SEC-5]: #sec-5
 [SEC-7]: #sec-7
 [UI-4]: #ui-4

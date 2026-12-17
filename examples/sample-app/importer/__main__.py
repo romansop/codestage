@@ -110,9 +110,9 @@ def cmd_children(args: argparse.Namespace) -> int:
 
 
 def cmd_big(args: argparse.Namespace) -> int:
-    line = "x" * 99
-    for _ in range(int(args.mb * 1024 * 1024 / 100)):
-        sys.stdout.write(line + "\n")
+    # 100 bytes per line, numbered, so that a search can find one line.
+    for i in range(int(args.mb * 1024 * 1024 / 100)):
+        sys.stdout.write(f"line {i:07d} " + "x" * 86 + "\n")
     return 0
 
 

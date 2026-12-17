@@ -8,6 +8,8 @@ import { newSecret } from './http/auth';
 import { clientDir, versionInfo } from './paths';
 import { type BuildResult, buildDocument, sortDiagnostics } from './pipeline';
 import { DocWatcher } from './watch/watcher';
+import { attachRuns } from './ws/runs';
+import { stopAllRuns } from './runner/runner';
 
 export interface PresentOptions {
   file: string;
@@ -185,6 +187,7 @@ export function onSession(setup: SessionSetup): void {
 
 export async function startPresent(opts: PresentOptions): Promise<RunningServer> {
   const session = new PresentSession(opts);
+  attachRuns(session);
   for (const s of setups) await s(session);
   await session.load();
 
@@ -203,6 +206,10 @@ export async function startPresent(opts: PresentOptions): Promise<RunningServer>
     clientDir: opts.clientDir ?? clientDir(),
     dev: opts.dev,
     logger: opts.logger,
+  });
+  app.addHook('preClose', async () => {
+    // Stop all processes that this server started (RUN-12).
+    stopAllRuns();
   });
   app.addHook('onClose', async () => session.close());
   await app.listen({ port, host: LOOPBACK });

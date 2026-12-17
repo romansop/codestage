@@ -363,7 +363,7 @@ One WebSocket connection per browser window carries all live traffic. Each messa
 | `run.started` | `runId`, `startedAt` | The process is running |
 | `run.output` | `runId`, `stream`, `seq`, `data` | Output chunk. `stream` is `stdout` or `stderr` ([RUN-5]) |
 | `run.exit` | `runId`, `exitCode`, `signal`, `durationMs`, `timedOut`, `truncated`, `recorded` | The run ended |
-| `run.error` | `runId`, `message` | The process did not start |
+| `run.error` | `runId`, `message` | The process did not start, the block is unknown, or the block has an active run already ([RUN-11]) |
 | `term.ready` | `termId` | The shell is running |
 | `term.data` | `termId`, `data` | Terminal output |
 | `term.exit` | `termId`, `exitCode` | The shell ended |
@@ -403,7 +403,8 @@ The runner is one module. The WebSocket handler, the `rehearse` command, and the
 - **Output ([RUN-5], [NFR-7]).** Each stream goes through a UTF-8 decoder that keeps incomplete characters, then through the masker ([A-14]), then to the listener with a sequence number.
 - **Stop and time limit ([RUN-7], [RUN-8]).** The runner sends `SIGTERM` to the process group (`kill(-pid)`). After 3 seconds it sends `SIGKILL`.
 - **Size limit ([RUN-9]).** After 5 MB the runner drops further output and sets `truncated`. The process continues.
-- **Shutdown ([RUN-12]).** A registry holds all live process groups. Handlers for `SIGINT`, `SIGTERM`, and process exit stop them.
+- **Shutdown ([RUN-12]).** A registry holds all live process groups. Handlers for `SIGINT`, `SIGTERM`, and process exit stop them. The server stops them, and closes the WebSockets, in the Fastify `preClose` hook: the HTTP server waits for open WebSockets before `onClose` runs.
+- **End of a run.** When the shell exits, the runner sends `SIGTERM` to the rest of its process group, so that no background process outlives the run. It waits at most 300 ms for the pipes to close.
 - **Fixed and editable ([SEC-4], [EL-RUN-3]).** The handler takes the command from the document for a fixed block. It accepts a command from the browser only when the block is editable and the server is not locked.
 
 ---
@@ -689,6 +690,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [RUN-8]: SPECIFICATION.md#run-8
 [RUN-9]: SPECIFICATION.md#run-9
 [RUN-10]: SPECIFICATION.md#run-10
+[RUN-11]: SPECIFICATION.md#run-11
 [RUN-12]: SPECIFICATION.md#run-12
 [SEC-1]: SPECIFICATION.md#sec-1
 [SEC-2]: SPECIFICATION.md#sec-2

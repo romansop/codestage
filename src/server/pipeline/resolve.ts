@@ -5,6 +5,7 @@ import { type ResolveContext, type Resolved, errorBlock } from '../resolvers/con
 import { resolveSnippet } from '../resolvers/snippet';
 import { resolveCode, resolveRef } from '../resolvers/code';
 import { resolveMermaid } from '../resolvers/mermaid';
+import { resolveOutput, resolveRun, resolveTerminal } from '../resolvers/run';
 
 type Resolver = (src: SourceBlock, ctx: ResolveContext) => Promise<Resolved>;
 
@@ -13,6 +14,9 @@ const resolvers: Partial<Record<SourceBlockType, Resolver>> = {
   code: resolveCode,
   ref: resolveRef,
   mermaid: resolveMermaid,
+  run: resolveRun,
+  terminal: resolveTerminal,
+  output: resolveOutput,
 };
 
 export function registerResolver(type: SourceBlockType, resolver: Resolver): void {

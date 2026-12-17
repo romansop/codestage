@@ -747,3 +747,409 @@ button {
 .cs-panzoom-inner {
   transform-origin: 0 0;
 }
+
+/* ---------- run block (EL-RUN-*, RUN-6) ---------- */
+.cs-run-command {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-code);
+}
+.cs-run-fixed,
+.cs-run-edit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  padding: 0.5em 0.75em;
+}
+.cs-run-fixed .cs-code {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.cs-prompt {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  user-select: none;
+  line-height: 1.5;
+}
+.cs-run-input {
+  flex: 1;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25em 0.5em;
+  resize: vertical;
+}
+.cs-run-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.cs-run {
+  color: #fff;
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.cs-run:hover:not(:disabled) {
+  filter: brightness(1.1);
+  background: var(--ok);
+}
+.cs-stop {
+  color: #fff;
+  background: var(--err);
+  border-color: var(--err);
+}
+.cs-run-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.8em;
+  color: var(--muted);
+  margin-right: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+.cs-dot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.cs-st-running .cs-dot,
+.cs-st-starting .cs-dot {
+  background: var(--accent);
+  animation: cs-pulse 1s ease-in-out infinite;
+}
+.cs-st-passed {
+  color: var(--ok);
+}
+.cs-st-passed .cs-dot {
+  background: var(--ok);
+}
+.cs-st-failed,
+.cs-st-timedout,
+.cs-st-error {
+  color: var(--err);
+}
+.cs-st-failed .cs-dot,
+.cs-st-timedout .cs-dot,
+.cs-st-error .cs-dot {
+  background: var(--err);
+}
+.cs-st-stopped .cs-dot {
+  background: var(--warn);
+}
+@keyframes cs-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-st-running .cs-dot {
+    animation: none;
+  }
+}
+.cs-run-error {
+  padding: 0.5em 0.75em;
+  color: var(--err);
+  background: var(--err-soft);
+  font-size: 0.85em;
+}
+
+/* ---------- output viewer (section 8) ---------- */
+.cs-output {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cs-out-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.5em;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8em;
+}
+.cs-viewswitch {
+  display: flex;
+  gap: 0.25em;
+  align-items: center;
+}
+.cs-viewswitch button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.1em 0.6em;
+  cursor: pointer;
+}
+.cs-viewswitch button.active {
+  color: var(--fg);
+  border-color: var(--border);
+  background: var(--bg-soft);
+}
+.cs-out-actions {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.cs-search,
+.cs-out-tools input,
+.cs-out-tools select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+}
+.cs-search {
+  width: 10em;
+}
+.cs-out-body {
+  overflow: auto;
+  max-height: 22em;
+  min-height: 2em;
+}
+.cs-fullscreen .cs-out-body {
+  max-height: none;
+  flex: 1;
+}
+.cs-out-text {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 20px;
+  overflow: auto;
+  max-height: 22em;
+  padding: 0.25em 0;
+  white-space: pre;
+}
+.cs-fullscreen .cs-out-text {
+  max-height: calc(100vh - 10em);
+}
+.cs-out-line {
+  padding: 0 0.75em;
+  min-height: 20px;
+}
+.cs-stderr {
+  color: var(--stderr);
+  background: var(--stderr-bg);
+}
+.cs-out-empty {
+  padding: 0.5em 0.75em;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.cs-hit {
+  background: var(--em-bg);
+  color: inherit;
+  outline: 1px solid var(--em-border);
+}
+.cs-truncated {
+  padding: 0.25em 0.75em;
+  font-size: 0.8em;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.cs-stderr-section {
+  border-top: 1px solid var(--border);
+  padding: 0.25em 0.5em;
+  font-size: 0.85em;
+}
+.cs-muted {
+  color: var(--muted);
+}
+/* terminal colours of anser (use_classes) */
+.ansi-black-fg { color: #6e7781; }
+.ansi-red-fg { color: #cf222e; }
+.ansi-green-fg { color: #1a7f37; }
+.ansi-yellow-fg { color: #9a6700; }
+.ansi-blue-fg { color: #0969da; }
+.ansi-magenta-fg { color: #8250df; }
+.ansi-cyan-fg { color: #1b7c83; }
+.ansi-white-fg { color: #6e7781; }
+.ansi-bright-black-fg { color: #57606a; }
+.ansi-bright-red-fg { color: #a40e26; }
+.ansi-bright-green-fg { color: #116329; }
+.ansi-bright-yellow-fg { color: #4d2d00; }
+.ansi-bright-blue-fg { color: #0550ae; }
+.ansi-bright-magenta-fg { color: #6639ba; }
+.ansi-bright-cyan-fg { color: #136061; }
+.ansi-bright-white-fg { color: #424a53; }
+[data-theme='dark'] .ansi-black-fg { color: #8b949e; }
+[data-theme='dark'] .ansi-red-fg { color: #ff7b72; }
+[data-theme='dark'] .ansi-green-fg { color: #3fb950; }
+[data-theme='dark'] .ansi-yellow-fg { color: #d29922; }
+[data-theme='dark'] .ansi-blue-fg { color: #58a6ff; }
+[data-theme='dark'] .ansi-magenta-fg { color: #bc8cff; }
+[data-theme='dark'] .ansi-cyan-fg { color: #39c5cf; }
+[data-theme='dark'] .ansi-white-fg { color: #b1bac4; }
+[data-theme='dark'] .ansi-bright-black-fg { color: #6e7681; }
+[data-theme='dark'] .ansi-bright-red-fg { color: #ffa198; }
+[data-theme='dark'] .ansi-bright-green-fg { color: #56d364; }
+[data-theme='dark'] .ansi-bright-yellow-fg { color: #e3b341; }
+[data-theme='dark'] .ansi-bright-blue-fg { color: #79c0ff; }
+[data-theme='dark'] .ansi-bright-magenta-fg { color: #d2a8ff; }
+[data-theme='dark'] .ansi-bright-cyan-fg { color: #56d4dd; }
+[data-theme='dark'] .ansi-bright-white-fg { color: #ffffff; }
+.ansi-bold { font-weight: 700; }
+.ansi-italic { font-style: italic; }
+.ansi-underline { text-decoration: underline; }
+.ansi-dim { opacity: 0.7; }
+
+/* tree view (OUT-3) */
+.cs-out-tree {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.6;
+  padding: 0.4em 0.75em;
+}
+.cs-j-children {
+  padding-left: 1.4em;
+  border-left: 1px dotted var(--border);
+  margin-left: 0.45em;
+}
+.cs-j-row {
+  white-space: nowrap;
+}
+.cs-j-row:hover .cs-j-copy {
+  visibility: visible;
+}
+.cs-j-copy {
+  visibility: hidden;
+  margin-left: 0.4em;
+}
+.cs-j-toggle {
+  font: inherit;
+  width: 1.2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cs-j-key { color: var(--accent); }
+.cs-j-str { color: var(--ok); }
+.cs-j-num { color: #bc4c00; }
+[data-theme='dark'] .cs-j-num { color: #ffa657; }
+.cs-j-bool { color: #8250df; }
+[data-theme='dark'] .cs-j-bool { color: #d2a8ff; }
+.cs-j-null { color: var(--muted); font-style: italic; }
+.cs-j-brace { color: var(--muted); }
+.cs-j-count {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  margin: 0 0.4em;
+}
+.cs-hit-node {
+  background: var(--em-bg);
+}
+
+/* table view (OUT-4) */
+.cs-out-table table {
+  border-collapse: collapse;
+  font-size: 0.8em;
+  width: 100%;
+}
+.cs-out-table th,
+.cs-out-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.3em 0.75em;
+  text-align: left;
+  white-space: nowrap;
+}
+.cs-out-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-soft);
+  cursor: pointer;
+  user-select: none;
+}
+.cs-out-table td.cs-t-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cs-out-table td.cs-t-nested,
+.cs-out-table td.cs-t-null {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.cs-out-table tbody tr:hover {
+  background: var(--bg-soft);
+}
+.cs-out-foot {
+  padding: 0.3em 0.75em;
+  font-size: 0.75em;
+  color: var(--muted);
+}
+
+/* log view (OUT-5) */
+.cs-out-tools {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.3em 0.5em;
+  font-size: 0.8em;
+  border-bottom: 1px solid var(--border);
+}
+.cs-log-rows {
+  font-size: 0.8em;
+}
+.cs-log-main {
+  display: flex;
+  gap: 0.75em;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0.2em 0.75em;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cs-log-main:hover {
+  background: var(--bg-soft);
+}
+.cs-log-time {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.cs-log-level {
+  min-width: 4.5em;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85em;
+}
+.cs-lvl-debug { color: var(--muted); }
+.cs-lvl-info { color: var(--accent); }
+.cs-lvl-warning { color: var(--warn); }
+.cs-lvl-error { color: var(--err); }
+.cs-log-error .cs-log-main {
+  background: var(--err-soft);
+}
+.cs-log-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-log-extra {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-log-detail {
+  margin: 0;
+  padding: 0.5em 2em;
+  background: var(--bg-soft);
+  font-size: 0.95em;
+}

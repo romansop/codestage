@@ -8,6 +8,8 @@ import { SlideView } from './SlideView';
 import { getState, initialTheme, setState, useStore } from './store';
 import { Connection, wsUrl } from './ws';
 import { setConnection } from './connection';
+import { installRunHandler } from './runs';
+import '../blocks/Run';
 
 async function loadDocument(): Promise<void> {
   const res = await fetch('/api/document', { headers: { accept: 'application/json' } });
@@ -38,6 +40,7 @@ export function App() {
   useEffect(() => {
     const conn = new Connection(wsUrl());
     setConnection(conn);
+    installRunHandler();
     const offState = conn.onState((connection) => setState({ connection }));
     const offMsg = conn.onMessage((msg) => {
       if (msg.type === 'hello' || msg.type === 'doc.changed') void loadDocument();

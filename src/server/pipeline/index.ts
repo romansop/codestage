@@ -11,6 +11,7 @@ import { splitSlides } from './slides';
 import { resolveBlocks } from './resolve';
 import { slideToHast } from './serialize';
 import type { ResolveContext, RunSpec, TermSpec } from '../resolvers/context';
+import { readEnvFile } from '../runner/env';
 
 export interface BuildOptions {
   editor?: string;
@@ -81,7 +82,21 @@ export async function buildDocument(file: string, opts: BuildOptions = {}): Prom
     terminals,
     lookupRecording: opts.lookupRecording ?? (() => null),
   };
-  if (fm.envFile) watch.add(resolve(root, fm.envFile));
+  const envDiagnostics: Diagnostic[] = [];
+  if (fm.envFile) {
+    watch.add(resolve(root, fm.envFile));
+    const env = readEnvFile(root, fm.envFile);
+    if (env.error) {
+      envDiagnostics.push({
+        severity: 'error',
+        rule: 'frontmatter',
+        message: env.error,
+        hint: 'envFile is relative to the project root. Create the file, or delete the field.',
+        line: (yamlNode?.position?.start.line ?? 1) + 1 + Math.max(0, (yamlNode?.value ?? '').split('\n').findIndex((l) => l.startsWith('envFile:'))),
+        column: 1,
+      });
+    }
+  }
   const resolved = await resolveBlocks(validation.blocks, ctx);
 
   // 5 Serialize
@@ -93,7 +108,7 @@ export async function buildDocument(file: string, opts: BuildOptions = {}): Prom
     notes: s.notes.length ? slideToHast(s.notes, s, validation) : null,
   }));
 
-  const diagnostics = sortDiagnostics([...fmDiagnostics, ...validation.diagnostics, ...resolved.diagnostics]);
+  const diagnostics = sortDiagnostics([...fmDiagnostics, ...envDiagnostics, ...validation.diagnostics, ...resolved.diagnostics]);
   const title = fm.title ?? (slides[0]?.hasTitle ? slides[0].title : basename(abs, '.mdx'));
   const doc: DemoDocument = {
     version: 1,

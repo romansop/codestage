@@ -89,3 +89,44 @@ for attempt in range(max_tries):
 <Callout type="warning" title="Breaking change">
 The `--force` flag is gone. Use `--dry-run` first.
 </Callout>
+
+---
+
+# Live: the importer
+
+<Columns widths="1:1">
+  <Col>
+
+  ```run id=sync title="Import, as JSON"
+  python3 -m importer sync --json
+  ```
+
+  </Col>
+  <Col>
+
+  ```run id=status
+  python3 -m importer status --pretty
+  ```
+
+  </Col>
+</Columns>
+
+```run id=logs view=log
+python3 -m importer logs --count 12
+```
+
+---
+
+# Live: you choose
+
+```run id=try editable title="Edit the command, then press Ctrl+Enter"
+python3 -m importer sync --dry-run
+```
+
+```run id=fail expect=2 title="A failure that we expect"
+python3 -m importer fail --code 2
+```
+
+<Notes>
+Change `--dry-run` to `--json` to show the table view.
+</Notes>

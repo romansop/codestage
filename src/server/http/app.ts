@@ -137,7 +137,8 @@ export async function createApp(opts: AppOptions): Promise<FastifyInstance> {
     }
     wss.handleUpgrade(req, socket, head, (ws) => host.connect(ws));
   });
-  app.addHook('onClose', async () => {
+  // preClose, not onClose: the HTTP server waits for open WebSockets before onClose runs.
+  app.addHook('preClose', async () => {
     for (const c of wss.clients) c.terminate();
     wss.close();
   });
