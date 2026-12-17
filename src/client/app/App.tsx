@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import type { DemoDocument } from '../../shared/model';
 import { DiagnosticsOverlay, DiagnosticList } from './Diagnostics';
 import { handleKey } from './keyboard';
-import { clampPosition, goTo, readHash } from './navigation';
+import { clampPosition, goTo, isPresenter, readHash, startSync } from './navigation';
+import { HelpOverlay, Overview, PresenterView, ScrollView } from './views';
+import { trackPointer } from './shortcuts';
 import { SlideView } from './SlideView';
 import { getState, initialTheme, setState, useStore } from './store';
 import { Connection, wsUrl } from './ws';
@@ -21,8 +23,11 @@ async function loadDocument(): Promise<void> {
   if (!prev) initialTheme(doc);
   setState({ doc });
   if (!prev) {
+    startSync();
     const h = readHash();
-    if (h) goTo(h.slide, h.step);
+    // The presenter window takes its position from the main window (UI-7).
+    if (isPresenter()) clampPosition();
+    else if (h) goTo(h.slide, h.step);
     else goTo(1, 0);
   } else clampPosition();
   // Show the overlay for a new revision with errors (UI-13).
@@ -38,6 +43,7 @@ export function App() {
   const overlay = useStore((s) => s.overlay);
   const theme = useStore((s) => s.theme);
   const fontScale = useStore((s) => s.fontScale);
+  const view = useStore((s) => s.view);
 
   useEffect(() => {
     const conn = new Connection(wsUrl());
@@ -50,11 +56,13 @@ export function App() {
     conn.start();
     const onHash = () => {
       const h = readHash();
-      if (h) goTo(h.slide, h.step);
+      if (h && !isPresenter()) goTo(h.slide, h.step);
     };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('keydown', handleKey);
+    window.addEventListener('mouseover', trackPointer);
     return () => {
+      window.removeEventListener('mouseover', trackPointer);
       offState();
       offMsg();
       window.removeEventListener('hashchange', onHash);
@@ -81,10 +89,13 @@ export function App() {
       </main>
     );
   }
+  if (isPresenter() && doc.slides.length > 0) return <PresenterView />;
   return (
     <>
-      {doc.slides.length === 0 ? <EmptyDocument doc={doc} /> : <SlideView />}
+      {doc.slides.length === 0 ? <EmptyDocument doc={doc} /> : view === 'scroll' ? <ScrollView /> : <SlideView />}
       {overlay === 'diagnostics' ? <DiagnosticsOverlay /> : null}
+      {overlay === 'overview' && doc.slides.length > 0 ? <Overview /> : null}
+      {overlay === 'help' ? <HelpOverlay /> : null}
     </>
   );
 }

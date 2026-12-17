@@ -1,5 +1,6 @@
 // Slide view (UI-1, UI-3, UI-17): one slide, controls, "slide N of M".
 import { SetupControl } from './Setup';
+import { openPresenter, setFontScale, toggleOverlay, toggleTheme, toggleView } from './shortcuts';
 import { useEffect, useRef } from 'react';
 import { RenderTree } from '../render/Render';
 import { SlideContext } from '../render/context';
@@ -35,6 +36,8 @@ export function SlideFooter() {
   const slideNo = useStore((s) => s.slide);
   const step = useStore((s) => s.step);
   const conn = useStore((s) => s.connection);
+  const view = useStore((s) => s.view);
+  const fontScale = useStore((s) => s.fontScale);
   const slide = doc.slides[slideNo - 1];
   const errors = doc.diagnostics.filter((d) => d.severity === 'error').length;
   const warnings = doc.diagnostics.length - errors;
@@ -63,6 +66,29 @@ export function SlideFooter() {
       </span>
       <span className="cs-footer-right">
         <SetupControl />
+        <span className="cs-tools" role="toolbar" aria-label="View">
+          <button type="button" className="cs-icon-btn" onClick={() => toggleOverlay('overview')} title="Overview (o)" aria-label="Overview">
+            ▦
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={toggleView} title={view === 'slides' ? 'Scroll view (v)' : 'Slide view (v)'} aria-label="Switch view" data-testid="view-toggle">
+            {view === 'slides' ? '☰' : '▭'}
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={openPresenter} title="Presenter window (p)" aria-label="Presenter window">
+            ⧉
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={() => setFontScale(fontScale - 0.1)} title="Font smaller (-)" aria-label="Font smaller">
+            A−
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={() => setFontScale(fontScale + 0.1)} title="Font larger (+)" aria-label="Font larger">
+            A+
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={toggleTheme} title="Switch theme (t)" aria-label="Switch theme" data-testid="theme-toggle">
+            ◐
+          </button>
+          <button type="button" className="cs-icon-btn" onClick={() => toggleOverlay('help')} title="Keyboard shortcuts (?)" aria-label="Help">
+            ?
+          </button>
+        </span>
         {errors + warnings > 0 ? (
           <button
             type="button"

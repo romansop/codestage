@@ -489,7 +489,9 @@ Masking happens before the data leaves the runner. The browser and the recording
 - **Rendering ([D-3]).** `hast-util-to-jsx-runtime` converts the slide tree to React elements. A component map connects `cs-block` to a `BlockHost` that selects the React component by block type, and each `cs-*` node to its layout component.
 - **State.** One store holds: the document; the navigation state (slide, step, view); the run states by block ID; the terminal sessions by block ID; the settings (theme, font scale). Run states and sessions are outside the slide components, so they survive navigation and reload ([RUN-10], [UI-12]).
 - **Routing ([UI-5]).** The URL hash holds the position: `#/3/1` is slide 3, step 1. `#/presenter` is the presenter window.
-- **Presenter window ([UI-7]).** Both windows have the same origin. They exchange the navigation state through a `BroadcastChannel`. No server traffic is needed.
+- **Presenter window ([UI-7]).** Both windows have the same origin. They exchange the navigation state through a `BroadcastChannel` named `codestage-<port>`. No server traffic is needed. The main window owns the position: it posts `pos` after each change; the presenter window posts `goto` and, when it opens, `hello`, which the main window answers with `pos`. The presenter window renders the notes and titles only, never a block, so it starts no run and no shell.
+- **Views ([UI-2], [UI-6]).** The slide view renders one slide; the scroll view renders all slides with all steps and an outline; the slide at the top of the scroll view is the position. The overview renders each slide small, in the mode `preview`: code shows its first lines, and diagrams, runs, terminals, diffs, and outputs show a one-line stand-in, so the overview loads no diagram and starts nothing.
+- **Shortcuts ([UI-16]).** One table in `src/client/app/shortcuts.ts` lists the keys of section 10.1 of the specification. The help overlay shows this table.
 - **Lazy parts.** Mermaid and xterm.js load on first use. A demo without diagrams and terminals does not load them ([NFR-6]).
 - **Error isolation ([NFR-11]).** Each block renders inside a React error boundary.
 - **Themes ([UI-11]).** CSS custom properties define both themes. Shiki emits both colour sets; a CSS rule selects one. Mermaid and xterm.js receive the theme values and re-render when the theme changes.
@@ -703,9 +705,12 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [SEC-5]: SPECIFICATION.md#sec-5
 [SEC-6]: SPECIFICATION.md#sec-6
 [SEC-7]: SPECIFICATION.md#sec-7
+[UI-2]: SPECIFICATION.md#ui-2
 [UI-5]: SPECIFICATION.md#ui-5
+[UI-6]: SPECIFICATION.md#ui-6
 [UI-7]: SPECIFICATION.md#ui-7
 [UI-11]: SPECIFICATION.md#ui-11
 [UI-12]: SPECIFICATION.md#ui-12
 [UI-13]: SPECIFICATION.md#ui-13
 [UI-14]: SPECIFICATION.md#ui-14
+[UI-16]: SPECIFICATION.md#ui-16

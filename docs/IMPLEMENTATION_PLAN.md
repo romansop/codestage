@@ -246,6 +246,8 @@ A phase is done when all its tasks are done and its exit criteria are true.
 - Each block type is readable in both themes and in full screen.
 - The first slide of the 30-slide demo is visible within 2 seconds.
 
+**Result of P6-T7:** the browser test `tests/e2e/p6-presenting.spec.ts` builds a demo of 30 slides (code, YAML symbols, runs, diagrams, snippets). On the Linux development machine, its first slide is visible 466 ms (Chromium), 502 ms (Firefox), and 535 ms (WebKit) after the server process starts (2026-12-17). `npm run test:e2e:all` runs all 30 browser tests in Chromium, Firefox, and WebKit, the engine of Safari: 90 of 90 pass. Edge uses the engine of Chromium. Safari itself on the Mac is not tested yet.
+
 ---
 
 <a id="p7"></a>

@@ -155,8 +155,9 @@ test.describe('fixed and editable runs', () => {
     expect(JSON.parse(reply)).toMatchObject({ type: 'error', code: 'refused' });
   });
 
-  test('views: table, tree, log, a forced view, a switch, search, and copy (OUT-2 … OUT-9)', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('views: table, tree, log, a forced view, a switch, search, and copy (OUT-2 … OUT-9)', async ({ page, context, browserName }) => {
+    // Only Chromium lets a test read the clipboard.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(server.url);
     await expect(page.getByTestId('position')).toContainText('slide 1 of 3');
     await page.keyboard.press('ArrowRight');
@@ -197,7 +198,7 @@ test.describe('fixed and editable runs', () => {
     await block(page, 'forced').getByLabel('Search the output').fill('orders');
     await expect(block(page, 'forced').locator('mark.cs-hit')).toHaveCount(1);
     await block(page, 'forced').getByTitle('Copy the full output').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"source": "orders"');
+    if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"source": "orders"');
   });
 
   test('failure, masking, 5 MB of output, and a YAML output block', async ({ page }) => {

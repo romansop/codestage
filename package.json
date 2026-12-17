@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:all": "CODESTAGE_ALL_BROWSERS=1 playwright test",
     "test:install": "bash scripts/test-install.sh",
     "lint": "eslint .",
     "format": "prettier --write .",

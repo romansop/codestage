@@ -4,6 +4,8 @@ import type { Block } from '../../shared/model';
 import { useStore } from '../app/store';
 import { CodeBlockView, SnippetView } from './Code';
 import { ErrorBlockView } from './ErrorBlock';
+import { CodeLines } from './CodeLines';
+import { useSlide } from '../render/context';
 
 const MermaidView = lazy(() => import('./Mermaid'));
 
@@ -53,9 +55,39 @@ function view(block: Block): ReactNode {
   }
 }
 
+/** A light stand-in for the overview: no diagram, no run, no shell (UI-6). */
+function preview(block: Block): ReactNode {
+  const head = (kind: string, text?: string) => (
+    <div className={`cs-preview-block cs-preview-${block.type}`}>
+      <span className="cs-preview-kind">{kind}</span> {text}
+    </div>
+  );
+  switch (block.type) {
+    case 'snippet':
+    case 'code':
+      return <CodeLines lines={block.lines.slice(0, 12)} numbers={false} />;
+    case 'mermaid':
+      return head('Diagram', block.title);
+    case 'run':
+      return head('$', block.command.split('\n')[0]);
+    case 'terminal':
+      return head('Terminal', block.title);
+    case 'diff':
+      return head('Diff', `${block.files.length} file${block.files.length === 1 ? '' : 's'}`);
+    case 'output':
+      return head('Output', block.title);
+    case 'error':
+      return head('Error', block.diagnostics[0]?.message);
+    default:
+      return null;
+  }
+}
+
 export function BlockHost({ id }: { id?: string }) {
   const block = useStore((s) => (id ? s.doc?.blocks[id] : undefined));
+  const { mode } = useSlide();
   if (!block) return <div className="cs-block-error">Unknown block {id}</div>;
+  if (mode === 'preview') return preview(block);
   return (
     <Boundary key={`${id}`} id={block.id}>
       {view(block)}

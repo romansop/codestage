@@ -1,6 +1,7 @@
 // Keyboard shortcuts (UI-3, UI-14, section 10.1 of the specification).
 import { first, last, next, previous } from './navigation';
 import { getState, setState } from './store';
+import { openPresenter, setFontScale, toggleFullscreen, toggleOverlay, toggleTheme, toggleView } from './shortcuts';
 
 export interface ShortcutHandlers {
   [key: string]: (() => void) | undefined;
@@ -69,9 +70,22 @@ export function handleKey(e: KeyboardEvent): void {
       last();
       return;
   }
-  const fn = extra[e.key];
+  const fn = extra[e.key] ?? BUILT_IN[e.key];
   if (fn) {
     e.preventDefault();
     fn();
   }
 }
+
+const BUILT_IN: ShortcutHandlers = {
+  o: () => toggleOverlay('overview'),
+  v: toggleView,
+  p: openPresenter,
+  f: toggleFullscreen,
+  t: toggleTheme,
+  '+': () => setFontScale(getState().fontScale + 0.1),
+  '=': () => setFontScale(getState().fontScale + 0.1),
+  '-': () => setFontScale(getState().fontScale - 0.1),
+  '0': () => setFontScale(1),
+  '?': () => toggleOverlay('help'),
+};

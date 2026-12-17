@@ -12,6 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm test` | Unit and integration tests (Vitest). `tests/integration/cli.test.ts` needs a build first |
 | `npx vitest run tests/unit/lineset.test.ts -t "name"` | One test file, or one test by name |
 | `npm run test:e2e` | Browser tests (Playwright, Chromium). Needs `npm run build` and `npx playwright install chromium` |
+| `npm run test:e2e:all` | The same in Chromium, Firefox, and WebKit. Needs `npx playwright install firefox webkit` |
 | `npm run test:install` | Clones the committed state into a temporary folder, runs `npm install`, checks `codestage --version` |
 | `npm run lint`, `npm run typecheck` | ESLint (with the import border rule of A-4), TypeScript |
 | `npm run docs:check` | Checks the documents: anchors, links, requirement coverage, Mermaid syntax |
