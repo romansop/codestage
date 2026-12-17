@@ -138,6 +138,42 @@ These screenshots are PNG files in examples/tour/screenshots. Codestage reads th
 
 ---
 
+# Tables
+
+<Columns widths="1:1">
+  <Col>
+
+  **Markdown table:** write it in the slide. Colons set the alignment.
+
+  | Phase | What it delivered | Commit |
+  |:---:|:---|---:|
+  | P0 | One process, one port, a secure server | `dadb1e6` |
+  | P1 | Pipeline, code by symbol, diagrams | `e8fc612` |
+  | P2 | Live runs, output viewer | `3d026dd` |
+  | P3 | Rehearse and recordings | `9f0b9b0` |
+  | P4 | Diffs and references | `e619621` |
+  | P5 | Interactive terminal | `4e9f97a` |
+  | P6 | Presenter window, overview, themes | `f6d796f` |
+  | P7 | Agent skill, init, CI | `fd88849` |
+
+  </Col>
+  <Col>
+
+  **Data table:** a command prints a JSON list of objects. Search it, or switch to the tree.
+
+  ```run id=sources title="The sources of the sample app"
+  jq .sources examples/sample-app/data/sources.json
+  ```
+
+  </Col>
+</Columns>
+
+<Notes>
+The left table is Markdown in the demo file. The right table comes from data/sources.json of the sample app, through a live command: when the file changes, run it again.
+</Notes>
+
+---
+
 # What CI found on macOS
 
 The second CI run failed on the macOS runner: the terminal body mixed with the keys that the test typed.
