@@ -1,0 +1,755 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`valid fixtures > all-static.mdx 1`] = `
+{
+  "blocks": {
+    "s1-code1": {
+      "editorUrl": "vscode://file<root>/importer/retry.py:25",
+      "endLine": 28,
+      "file": "importer/retry.py",
+      "id": "s1-code1",
+      "lang": "python",
+      "line": 23,
+      "lines": [
+        " 25      @staticmethod",
+        " 26      def backoff(attempt: int, base: float = 0.5) -> float:",
+        " 27*         """Delay before the next attempt: base * 2 ** attempt."""",
+        " 28          return base * 2 ** attempt",
+      ],
+      "startLine": 25,
+      "symbol": "RetryPolicy.backoff",
+      "title": "importer/retry.py:25-28",
+      "type": "code",
+    },
+    "s1-snippet1": {
+      "id": "s1-snippet1",
+      "lang": "python",
+      "line": 18,
+      "lines": [
+        "  1  a = 1",
+        "  2* b = 2",
+      ],
+      "numbers": true,
+      "title": "Snippet",
+      "type": "snippet",
+    },
+    "s2-code1": {
+      "editorUrl": "vscode://file<root>/config/importer.yaml:11",
+      "endLine": 11,
+      "file": "config/importer.yaml",
+      "id": "s2-code1",
+      "lang": "yaml",
+      "line": 33,
+      "lines": [
+        " 11      - 1.0",
+      ],
+      "startLine": 11,
+      "symbol": "retry.delays.1",
+      "title": "config/importer.yaml:11",
+      "type": "code",
+    },
+    "s2-code2": {
+      "editorUrl": "vscode://file<root>/README.md:9",
+      "endLine": 20,
+      "file": "README.md",
+      "id": "s2-code2",
+      "lang": "markdown",
+      "line": 54,
+      "lines": [
+        "  9  ## Usage",
+        " 10  ",
+        " 11  \`\`\`bash",
+        " 12  python -m importer sync --dry-run --json",
+        " 13  python -m importer status",
+        " 14  python -m importer logs",
+        " 15  \`\`\`",
+        " 16  ",
+        " 17  ### Exit codes",
+        " 18  ",
+        " 19  - \`0\`: success",
+        " 20  - \`2\`: a source file is missing",
+      ],
+      "startLine": 9,
+      "symbol": "usage",
+      "title": "README.md:9-20",
+      "type": "code",
+    },
+    "s2-ref1": {
+      "editorUrl": "vscode://file<root>/importer/client.py:14",
+      "endLine": 16,
+      "file": "importer/client.py",
+      "id": "s2-ref1",
+      "label": "fetch",
+      "lang": "python",
+      "line": 62,
+      "lines": [
+        " 14      def fetch(self, path: str) -> dict:",
+        " 15          """Fetch one resource. Retries on connection errors."""",
+        " 16          return self.policy.run(lambda: self._get(path), sleep=lambda _s: None)",
+      ],
+      "startLine": 14,
+      "symbol": "Client.fetch",
+      "type": "ref",
+    },
+    "s2-ref2": {
+      "editorUrl": "vscode://file<root>/importer/retry.py:25",
+      "endLine": 25,
+      "file": "importer/retry.py",
+      "id": "s2-ref2",
+      "label": "importer/retry.py:25",
+      "lang": "python",
+      "line": 68,
+      "lines": [
+        " 25      @staticmethod",
+      ],
+      "startLine": 25,
+      "symbol": undefined,
+      "type": "ref",
+    },
+    "s3-mermaid1": {
+      "id": "s3-mermaid1",
+      "line": 78,
+      "source": "flowchart LR
+  A --> B",
+      "title": "Flow",
+      "type": "mermaid",
+    },
+  },
+  "diagnostics": [],
+  "meta": {
+    "theme": "dark",
+    "title": "Static elements",
+  },
+  "slides": [
+    {
+      "content": {
+        "children": [
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Text and code",
+              },
+            ],
+            "properties": {},
+            "tagName": "h1",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Braces {"ok": true} stay text. a < b stays text. ",
+              },
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "List<int>",
+                  },
+                ],
+                "properties": {},
+                "tagName": "code",
+                "type": "element",
+              },
+              {
+                "type": "text",
+                "value": " is code.",
+              },
+            ],
+            "properties": {},
+            "tagName": "p",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "
+",
+              },
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "
+",
+                  },
+                  {
+                    "children": [
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "Key",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "th",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "Value",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "th",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                    ],
+                    "properties": {},
+                    "tagName": "tr",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": "
+",
+                  },
+                ],
+                "properties": {},
+                "tagName": "thead",
+                "type": "element",
+              },
+              {
+                "type": "text",
+                "value": "
+",
+              },
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "
+",
+                  },
+                  {
+                    "children": [
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "a",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "td",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "1",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "td",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": "
+",
+                      },
+                    ],
+                    "properties": {},
+                    "tagName": "tr",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": "
+",
+                  },
+                ],
+                "properties": {},
+                "tagName": "tbody",
+                "type": "element",
+              },
+              {
+                "type": "text",
+                "value": "
+",
+              },
+            ],
+            "properties": {},
+            "tagName": "table",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "
+",
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "properties": {
+                      "checked": true,
+                      "disabled": true,
+                      "type": "checkbox",
+                    },
+                    "tagName": "input",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": " ",
+                  },
+                  {
+                    "type": "text",
+                    "value": "done",
+                  },
+                ],
+                "properties": {
+                  "className": [
+                    "task-list-item",
+                  ],
+                },
+                "tagName": "li",
+                "type": "element",
+              },
+              {
+                "type": "text",
+                "value": "
+",
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "properties": {
+                      "checked": false,
+                      "disabled": true,
+                      "type": "checkbox",
+                    },
+                    "tagName": "input",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": " ",
+                  },
+                  {
+                    "type": "text",
+                    "value": "open",
+                  },
+                ],
+                "properties": {
+                  "className": [
+                    "task-list-item",
+                  ],
+                },
+                "tagName": "li",
+                "type": "element",
+              },
+              {
+                "type": "text",
+                "value": "
+",
+              },
+            ],
+            "properties": {
+              "className": [
+                "contains-task-list",
+              ],
+            },
+            "tagName": "ul",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [],
+            "properties": {
+              "id": "s1-snippet1",
+            },
+            "tagName": "cs-block",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [],
+            "properties": {
+              "id": "s1-code1",
+            },
+            "tagName": "cs-block",
+            "type": "element",
+          },
+        ],
+        "type": "root",
+      },
+      "index": 1,
+      "notes": null,
+      "steps": 0,
+      "title": "Text and code",
+    },
+    {
+      "content": {
+        "children": [
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Layout",
+              },
+            ],
+            "properties": {},
+            "tagName": "h1",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "properties": {
+                      "id": "s2-code1",
+                    },
+                    "tagName": "cs-block",
+                    "type": "element",
+                  },
+                ],
+                "properties": {},
+                "tagName": "cs-col",
+                "type": "element",
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "Text in a callout.",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "p",
+                        "type": "element",
+                      },
+                    ],
+                    "properties": {
+                      "title": "Careful",
+                      "type": "danger",
+                    },
+                    "tagName": "cs-callout",
+                    "type": "element",
+                  },
+                ],
+                "properties": {},
+                "tagName": "cs-col",
+                "type": "element",
+              },
+            ],
+            "properties": {
+              "widths": "2:1",
+            },
+            "tagName": "cs-columns",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "type": "text",
+                        "value": "First ",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "Ctrl",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "kbd",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": " H",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "2",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "sub",
+                        "type": "element",
+                      },
+                      {
+                        "type": "text",
+                        "value": "O x",
+                      },
+                      {
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "2",
+                          },
+                        ],
+                        "properties": {},
+                        "tagName": "sup",
+                        "type": "element",
+                      },
+                    ],
+                    "properties": {},
+                    "tagName": "p",
+                    "type": "element",
+                  },
+                ],
+                "properties": {
+                  "label": "One",
+                },
+                "tagName": "cs-tab",
+                "type": "element",
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "properties": {
+                      "id": "s2-code2",
+                    },
+                    "tagName": "cs-block",
+                    "type": "element",
+                  },
+                ],
+                "properties": {
+                  "label": "Two",
+                },
+                "tagName": "cs-tab",
+                "type": "element",
+              },
+            ],
+            "properties": {},
+            "tagName": "cs-tabs",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "Step one with ",
+                  },
+                  {
+                    "children": [],
+                    "properties": {
+                      "id": "s2-ref1",
+                    },
+                    "tagName": "cs-ref",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": ".",
+                  },
+                ],
+                "properties": {},
+                "tagName": "p",
+                "type": "element",
+              },
+            ],
+            "properties": {
+              "index": 1,
+            },
+            "tagName": "cs-step",
+            "type": "element",
+          },
+          {
+            "type": "text",
+            "value": "
+",
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "Step two with ",
+                  },
+                  {
+                    "children": [],
+                    "properties": {
+                      "id": "s2-ref2",
+                    },
+                    "tagName": "cs-ref",
+                    "type": "element",
+                  },
+                  {
+                    "type": "text",
+                    "value": ".",
+                  },
+                ],
+                "properties": {},
+                "tagName": "p",
+                "type": "element",
+              },
+            ],
+            "properties": {
+              "index": 2,
+            },
+            "tagName": "cs-step",
+            "type": "element",
+          },
+        ],
+        "type": "root",
+      },
+      "index": 2,
+      "notes": {
+        "children": [
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Speaker notes.",
+              },
+            ],
+            "properties": {},
+            "tagName": "p",
+            "type": "element",
+          },
+        ],
+        "type": "root",
+      },
+      "steps": 2,
+      "title": "Layout",
+    },
+    {
+      "content": {
+        "children": [
+          {
+            "children": [],
+            "properties": {
+              "id": "s3-mermaid1",
+            },
+            "tagName": "cs-block",
+            "type": "element",
+          },
+        ],
+        "type": "root",
+      },
+      "index": 3,
+      "notes": null,
+      "steps": 0,
+      "title": "Slide 3",
+    },
+  ],
+}
+`;
+
+exports[`valid fixtures > minimal.mdx 1`] = `
+{
+  "blocks": {},
+  "diagnostics": [],
+  "meta": {
+    "theme": "auto",
+    "title": "minimal",
+  },
+  "slides": [
+    {
+      "content": {
+        "children": [
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Just a paragraph, no heading, no front matter.",
+              },
+            ],
+            "properties": {},
+            "tagName": "p",
+            "type": "element",
+          },
+        ],
+        "type": "root",
+      },
+      "index": 1,
+      "notes": null,
+      "steps": 0,
+      "title": "Slide 1",
+    },
+  ],
+}
+`;

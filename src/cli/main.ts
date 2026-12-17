@@ -2,6 +2,8 @@
 import { Command, InvalidArgumentError, Option } from 'commander';
 import { versionInfo } from '../server/paths';
 import { presentCommand } from './present';
+import { runCheck } from './check';
+import { runElements } from './elements';
 
 function parsePort(value: string): number {
   const n = Number(value);
@@ -39,7 +41,9 @@ export function buildProgram(): Command {
     .description('Validate the demo file and its references without running a command')
     .argument('<file>', 'Demo file (.mdx)')
     .option('--json', 'Print the diagnostics as JSON')
-    .action(() => notYet('check'));
+    .action(async (file: string, flags: { json?: boolean }) => {
+      process.exitCode = await runCheck(file, flags);
+    });
 
   program
     .command('rehearse')
@@ -55,7 +59,9 @@ export function buildProgram(): Command {
     .description('Print the reference of all elements, or of one element')
     .argument('[name]', 'Element name')
     .option('--json', 'Print the reference as JSON')
-    .action(() => notYet('elements'));
+    .action((name: string | undefined, flags: { json?: boolean }) => {
+      process.exitCode = runElements(name, flags);
+    });
 
   program
     .command('init')

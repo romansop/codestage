@@ -1,0 +1,487 @@
+---
+name: codestage
+description: Write sprint demo presentations as Codestage .mdx files. Use when the user asks for a demo, a sprint review presentation, or slides that show code, diagrams, and live command runs of a project. The demo refers to real project files and runs real commands; Codestage renders it in the browser.
+---
+
+# Codestage demo files
+
+Codestage renders one `.mdx` file as a presentation in the browser. The demo shows real code from the project, diagrams, and live command runs. You write the file; the presenter runs it.
+
+## When to use
+
+- A sprint demo, a sprint review, or a walkthrough of a change.
+- A presentation that must show code, configuration, diffs, diagrams, or command output of a project.
+
+## Steps
+
+1. **Collect the changes.** Read `git log` and `git diff` of the sprint, the changed files, and the commands of the application (`--help`).
+2. **Write the file**, for example `demos/sprint-42.mdx`. One slide per idea. Refer to code with `code` blocks and `symbol=`; do not copy code into the demo.
+3. **Run `codestage check <file>`.** Correct every error. Each diagnostic has a line, a rule, and a hint. Repeat until there are no errors.
+4. **Run `codestage rehearse <file>`.** It runs each `run` block and records the output. Correct the commands that fail, or set `expect=<exit code>` when a failure is the point.
+5. Tell the user to present with `codestage <file>`.
+
+## Format rules
+
+- The file is Markdown with GitHub extensions (tables, task lists), an optional YAML front matter, fenced blocks, and JSX-style component tags.
+- **Slides:** a line `---` with an empty line before and after it separates slides. The first heading of a slide is its title.
+- **Blocks** are fenced code blocks whose first word is `code`, `diff`, `mermaid`, `run`, `terminal`, or `output`. Attributes follow on the same line: `name=value`, `name="value with spaces"`, or a bare flag `editable`. Any other first word (`python`, `yaml`, `bash`, …) is a highlighted snippet.
+- **Components** are tags: `<Columns>`, `<Col>`, `<Tabs>`, `<Tab label="…">`, `<Step>`, `<Callout>`, `<Ref … />`, `<Notes>`. Put an empty line after an opening tag and before a closing tag when the content is Markdown or a block.
+- **No code in the file:** no `import`, no `export`, no `{expressions}`. An attribute in braces must be a literal: `line={51}`, `numbered={true}`.
+- **`<` before a letter or digit starts a tag.** Write `List<int>` or `x<3` in inline code. `a < b` with spaces is fine. Only `<br>`, `<kbd>`, `<sub>`, `<sup>` are valid HTML tags; use Markdown for bold and italic.
+- **Braces in text are plain text:** `returns {"ok": true}` needs no escape.
+- **Paths** in `file=` are relative to the project root: the folder with `.git`, or the front matter `root` (relative to the demo file, or absolute). Paths must stay inside the root.
+- **Indentation:** blocks and text inside `<Col>`, `<Tab>`, `<Step>` can be indented; Codestage reads them the same way.
+- **Slides without a heading** get the title "Slide N". Start each slide with a `#` heading.
+
+### What `symbol=` shows
+
+| File | `symbol=` | Shows |
+|---|---|---|
+| Python (`.py`) | `RetryPolicy`, `RetryPolicy.backoff`, `main` | The class, method, or function, from its first decorator to the end of its body |
+| YAML, JSON | `retry`, `services.api.env`, `steps.1` | The key line and its full value. A number selects a list item, from 0. A key that contains a dot cannot be addressed; use `lines=` |
+| Markdown (`.md`) | `"Usage"` | The heading and its section, with its subsections, up to the next heading of the same or a higher level. Upper and lower case are equal |
+
+`mark="text"` emphasises each shown line that contains the text (plain text, not a pattern), for example `mark="2 **"` emphasises the line with `2 ** attempt`. `highlight=` emphasises lines by number. Other lines are dimmed.
+
+### What `check` does
+
+`check` parses the file, checks every element and attribute, reads every referenced file and symbol, and validates the Mermaid syntax. It does not run commands and it does not draw anything: after `check` passes, open the demo (`codestage <file>`) and look at each slide.
+- **Block IDs:** set `id=` on `run` blocks that the presenter talks about, for stable recordings. IDs are unique.
+
+### Front matter
+
+All fields are optional. An unknown field is an error.
+
+```yaml
+---
+title: Sprint 42 — Importer retries   # default: first heading
+root: ..                              # project root, relative to the demo file
+cwd: services/importer                # default working directory of commands
+venv: .venv                           # Python virtual environment for commands
+env: { LOG_LEVEL: debug }             # environment variables for commands
+envFile: .env                         # dotenv file; secret values are masked
+shell: bash                           # shell for run blocks
+timeout: 120                          # seconds per run
+setup:                                # commands that rehearse runs first
+  - python -m importer reset --fixtures
+mask: ['sk-[A-Za-z0-9]{20,}']         # extra secret patterns
+theme: auto                           # auto, light, or dark
+---
+```
+
+## Element reference
+
+<!-- elements: generated by "npm run skill:build" from the element registry; do not edit by hand -->
+
+### snippet (any other fence language)
+
+Code written in the demo file, with syntax highlighting. Any fence language that is not a reserved block type.
+
+`` ```<language> [title=…] [highlight=…] [numbers] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `title` | text | Header text. |
+| `highlight` | line set | Line set to emphasise. Line 1 is the first line of the snippet. |
+| `numbers` | flag | Show line numbers. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: required — The code.
+- The first word of the fence is the language: python, yaml, json, bash, ts, ….
+- Python, YAML, JSON, Markdown, shell, and diff are always available.
+
+````mdx
+```python title="Retry with backoff" highlight=2-3
+for attempt in range(max_tries):
+    delay = base * 2 ** attempt
+    time.sleep(delay)
+```
+````
+
+### code
+
+Code read from a project file at render time. Use it instead of copying code.
+
+`` ```code file=… [lines=…] [symbol=…] [highlight=…] [mark=…] [lang=…] [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `file` | path | Path of the source file, relative to the project root. Required. |
+| `lines` | line set | One continuous line range to show, for example 40-72. |
+| `symbol` | text | Part to show by name. Python: Class.method or function. YAML/JSON: key path such as services.api.env (numbers select list items from 0). Markdown: heading text. |
+| `highlight` | line set | Line set to emphasise. Numbers are line numbers of the file. |
+| `mark` | text | Emphasise each shown line that contains this text. |
+| `lang` | text | Language for highlighting. Default: from the file extension. |
+| `title` | text | Header text. Default: the path and the line range. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: must be empty.
+- The body must be empty: write the opening and the closing fence on two lines.
+- Use lines or symbol, not both. Without both, the full file shows.
+- Prefer symbol: it stays correct when lines move.
+- More than 40 lines gives a warning: it does not fit on a slide.
+
+````mdx
+```code file=src/importer/retry.py symbol=RetryPolicy.backoff mark="2 **"
+```
+````
+
+### diff
+
+Changes from git, or a literal unified diff, in a diff viewer.
+
+`` ```diff [range=…] [file=…] [view=…] [context=…] [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `range` | text | Git revision range, for example main..HEAD or HEAD~1. |
+| `file` | text | Path, or paths separated by commas. Limits the diff to these files. |
+| `view` | unified, split | Diff layout. Default: unified. |
+| `context` | number | Unchanged lines around each change. Default: 3. |
+| `title` | text | Header text. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: optional — A literal unified diff. Use either range or a body.
+- With range, the body must be empty.
+- A range that starts with "-" is an error.
+
+````mdx
+```diff range=main..HEAD file=src/importer/retry.py view=split
+```
+````
+
+### mermaid
+
+Diagram in Mermaid syntax (flowchart, sequenceDiagram, classDiagram, …).
+
+`` ```mermaid [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `title` | text | Header text. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: required — Mermaid source.
+
+````mdx
+```mermaid title="Import flow"
+flowchart LR
+  CLI --> Importer --> Queue
+```
+````
+
+### run
+
+A command that the presenter runs live. Output shows as text, JSON tree, table, or log.
+
+`` ```run [editable] [cwd=…] [timeout=…] [expect=…] [view=…] [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `editable` | flag | The presenter can change the command on the page. |
+| `cwd` | path | Working directory, relative to the project root. Default: front matter cwd. |
+| `timeout` | number | Time limit in seconds. Default: front matter timeout. |
+| `expect` | number | Expected exit code. Default: 0. |
+| `view` | auto, text, json, table, log | First view of the output. Default: auto. |
+| `title` | text | Header text. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: required — The command. More than one line runs as one shell script.
+- Use expect=<code> when the demo shows a failure on purpose.
+- Commands that print JSON show as a tree; a list of objects shows as a table; JSON Lines show as a log.
+
+````mdx
+```run editable cwd=services/importer
+python -m importer sync --dry-run --json
+```
+````
+
+### terminal
+
+An interactive shell in the slide. The body is typed into the prompt; the presenter presses Enter.
+
+`` ```terminal [cwd=…] [shell=…] [rows=…] [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `cwd` | path | Working directory, relative to the project root. Default: front matter cwd. |
+| `shell` | text | Shell program. Default: $SHELL. |
+| `rows` | number | Height in text rows. Default: 16. |
+| `title` | text | Header text. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: optional — Text typed into the prompt without Enter.
+
+````mdx
+```terminal cwd=services/importer rows=12
+python -m importer --help
+```
+````
+
+### output
+
+Static data in the output viewer: from the body or from a file. YAML files show as a tree or a table.
+
+`` ```output [file=…] [view=…] [title=…] [id=…] ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `file` | path | Path of a file to show. Without it, the body is the content. |
+| `view` | auto, text, json, table, log | First view of the output. Default: auto. |
+| `title` | text | Header text. |
+| `id` | id | Block ID. Must be unique in the file. Default: s<slide>-<type><n>. |
+
+Body: optional — The content, when there is no file.
+- Use either file or a body.
+
+````mdx
+```output view=table file=out/report.json
+```
+````
+
+### Columns
+
+Places 2 to 4 Col children side by side.
+
+`` <Columns [widths=…]>…</Columns> ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `widths` | ratio | Width ratio, for example "2:1". Default: equal widths. |
+
+Content: required.
+Children: only Col (2 to 4).
+- Put an empty line after <Col> and before </Col> when the column contains Markdown or blocks.
+
+````mdx
+<Columns widths="2:1">
+  <Col>
+
+  ```code file=src/app.py symbol=main
+  ```
+
+  </Col>
+  <Col>
+
+  Text for the right column.
+
+  </Col>
+</Columns>
+````
+
+### Col
+
+One column of Columns.
+
+`` <Col>…</Col> ``
+
+Content: optional.
+Valid only inside: Columns.
+
+````mdx
+<Col>
+
+Column content.
+
+</Col>
+````
+
+### Tabs
+
+Shows one Tab at a time, with a tab bar. The first tab is active at the start.
+
+`` <Tabs>…</Tabs> ``
+
+Content: required.
+Children: only Tab (1 to 12).
+
+````mdx
+<Tabs>
+  <Tab label="Before">
+
+  ```python
+  retry()
+  ```
+
+  </Tab>
+  <Tab label="After">
+
+  ```python
+  retry(backoff=True)
+  ```
+
+  </Tab>
+</Tabs>
+````
+
+### Tab
+
+One tab of Tabs.
+
+`` <Tab label=…>…</Tab> ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `label` | text | Text on the tab. Required. |
+
+Content: optional.
+Valid only inside: Tabs.
+
+````mdx
+<Tab label="Before">
+
+Content.
+
+</Tab>
+````
+
+### Step
+
+Hides its content until the presenter advances. Steps appear in document order.
+
+`` <Step>…</Step> ``
+
+Content: required.
+
+````mdx
+<Step>
+
+- Shown after one "next"
+
+</Step>
+````
+
+### Callout
+
+A highlighted box.
+
+`` <Callout [type=…] [title=…]>…</Callout> ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `type` | info, success, warning, danger | Colour and icon. Default: info. |
+| `title` | text | Bold first line. |
+
+Content: optional.
+
+````mdx
+<Callout type="warning" title="Breaking change">
+The --force flag is gone.
+</Callout>
+````
+
+### Ref
+
+Inline reference to source code: a chip that opens the code in an overlay.
+
+`` <Ref file=… [line=…] [lines=…] [symbol=…] [label=…] /> ``
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `file` | path | Path of the source file, relative to the project root. Required. |
+| `line` | number | One line. |
+| `lines` | line set | One continuous line range. |
+| `symbol` | text | Part by name, as for the code block. |
+| `label` | text | Text of the chip. Default: path and line. |
+
+No content.
+- Write it as a self-closing tag inside a sentence: <Ref file="a.py" symbol="main" />.
+
+````mdx
+The delay is computed in <Ref file="src/importer/retry.py" symbol="RetryPolicy.backoff" />.
+````
+
+### Notes
+
+Speaker notes. Only the presenter window shows them.
+
+`` <Notes>…</Notes> ``
+
+Content: optional.
+
+````mdx
+<Notes>
+Mention ticket IMP-311 here.
+</Notes>
+````
+
+### HTML tags
+
+Only these HTML tags are valid: `<br>`, `<kbd>`, `<sub>`, `<sup>`. Any other tag is an error.
+
+<!-- end of elements -->
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Code copied into a snippet | `code file=… symbol=…` reads it from the file and stays current |
+| `lines=40-72` for a function | `symbol=Class.method`: the range follows the code when lines move |
+| Text after the opening fence of a `code` block | The body of `code` is empty: the opening and the closing fence on two lines |
+| `---` directly below a text line | An empty line before and after `---`; otherwise it makes a heading |
+| `List<int>` or `<b>` in text | Inline code `` `List<int>` ``; Markdown `**bold**` |
+| `<Columns>` with Markdown directly after the tag | An empty line after `<Col>` and before `</Col>` |
+| A `run` that fails on purpose without `expect` | `expect=2` (the expected exit code) |
+| A long-running server in a `run` block | Use a command that ends, or a `terminal` block |
+| More than 40 lines in one `code` block | One definition with `symbol=`, or a shorter range |
+
+## Template
+
+````mdx
+---
+title: Sprint 42 — <feature>
+---
+
+# <Feature>
+
+Sprint 42 · <team>
+
+- <what changed, in one line>
+- <why it matters>
+
+<Notes>
+<what to say first>
+</Notes>
+
+---
+
+# What changed
+
+```diff range=main..HEAD file=src/app/feature.py
+```
+
+---
+
+# How it works
+
+<Columns widths="3:2">
+  <Col>
+
+  ```code file=src/app/feature.py symbol=Feature.run
+  ```
+
+  </Col>
+  <Col>
+
+  ```mermaid
+  flowchart TD
+    Input --> Feature --> Output
+  ```
+
+  </Col>
+</Columns>
+
+---
+
+# Live demo
+
+```run id=demo-run
+python -m app feature --json
+```
+
+---
+
+# Next steps
+
+- <next step>
+````

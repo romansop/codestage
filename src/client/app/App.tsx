@@ -1,34 +1,102 @@
-import { useEffect, useState } from 'react';
+// Application shell: connection, document loading, live reload, views, overlays.
+import { useEffect } from 'react';
 import type { DemoDocument } from '../../shared/model';
-import { Connection, type ConnectionState, wsUrl } from './ws';
+import { DiagnosticsOverlay, DiagnosticList } from './Diagnostics';
+import { handleKey } from './keyboard';
+import { clampPosition, goTo, readHash } from './navigation';
+import { SlideView } from './SlideView';
+import { getState, initialTheme, setState, useStore } from './store';
+import { Connection, wsUrl } from './ws';
+import { setConnection } from './connection';
+
+async function loadDocument(): Promise<void> {
+  const res = await fetch('/api/document', { headers: { accept: 'application/json' } });
+  if (!res.ok) return;
+  const doc = (await res.json()) as DemoDocument;
+  const prev = getState().doc;
+  if (!prev) initialTheme(doc);
+  setState({ doc });
+  if (!prev) {
+    const h = readHash();
+    if (h) goTo(h.slide, h.step);
+    else goTo(1, 0);
+  } else clampPosition();
+  // Show the overlay for a new revision with errors (UI-13).
+  const hasErrors = doc.diagnostics.some((d) => d.severity === 'error');
+  if (hasErrors && getState().diagnosticsDismissed !== doc.revision && getState().overlay === null) {
+    setState({ overlay: 'diagnostics' });
+  }
+  if (!hasErrors && getState().overlay === 'diagnostics') setState({ overlay: null });
+}
 
 export function App() {
-  const [state, setState] = useState<ConnectionState>('connecting');
-  const [doc, setDoc] = useState<DemoDocument | null>(null);
+  const doc = useStore((s) => s.doc);
+  const overlay = useStore((s) => s.overlay);
+  const theme = useStore((s) => s.theme);
+  const fontScale = useStore((s) => s.fontScale);
 
   useEffect(() => {
     const conn = new Connection(wsUrl());
-    const offState = conn.onState(setState);
+    setConnection(conn);
+    const offState = conn.onState((connection) => setState({ connection }));
     const offMsg = conn.onMessage((msg) => {
-      if (msg.type === 'hello' || msg.type === 'doc.changed') {
-        void fetch('/api/document', { headers: { accept: 'application/json' } })
-          .then((r) => r.json() as Promise<DemoDocument>)
-          .then(setDoc);
-      }
+      if (msg.type === 'hello' || msg.type === 'doc.changed') void loadDocument();
     });
     conn.start();
+    const onHash = () => {
+      const h = readHash();
+      if (h) goTo(h.slide, h.step);
+    };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('keydown', handleKey);
     return () => {
       offState();
       offMsg();
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('keydown', handleKey);
     };
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--scale', String(fontScale));
+  }, [fontScale]);
+  useEffect(() => {
+    if (doc) document.title = doc.meta.title;
+  }, [doc]);
+
+  if (!doc) {
+    return (
+      <main className="cs-empty">
+        <p className="cs-status" data-state={getState().connection}>
+          Loading…
+        </p>
+      </main>
+    );
+  }
   return (
-    <main className="cs-shell">
-      <h1>{doc?.meta.title ?? 'Codestage'}</h1>
-      <p className="cs-status" data-state={state}>
-        {state}
-      </p>
+    <>
+      {doc.slides.length === 0 ? <EmptyDocument doc={doc} /> : <SlideView />}
+      {overlay === 'diagnostics' ? <DiagnosticsOverlay /> : null}
+    </>
+  );
+}
+
+/** A file with a fatal error and no valid earlier version still gives a page with the diagnostics (NFR-11). */
+function EmptyDocument({ doc }: { doc: DemoDocument }) {
+  return (
+    <main className="cs-empty">
+      <h1>{doc.meta.title}</h1>
+      {doc.diagnostics.length ? (
+        <>
+          <p>The demo file has errors. Correct them; the page updates when you save the file.</p>
+          <DiagnosticList items={doc.diagnostics} />
+        </>
+      ) : (
+        <p>The demo file has no slides yet. Write a heading and some text, then save the file.</p>
+      )}
     </main>
   );
 }

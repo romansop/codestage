@@ -1,0 +1,81 @@
+---
+title: Static elements
+root: ../../../examples/sample-app
+theme: dark
+---
+
+# Text and code
+
+Braces {"ok": true} stay text. a < b stays text. `List<int>` is code.
+
+| Key | Value |
+|---|---|
+| a | 1 |
+
+- [x] done
+- [ ] open
+
+```python title="Snippet" highlight=2 numbers
+a = 1
+b = 2
+```
+
+```code file=importer/retry.py symbol=RetryPolicy.backoff highlight=27
+```
+
+---
+
+# Layout
+
+<Columns widths="2:1">
+  <Col>
+
+  ```code file=config/importer.yaml symbol=retry.delays.1
+  ```
+
+  </Col>
+  <Col>
+
+  <Callout type="danger" title="Careful">
+  Text in a callout.
+  </Callout>
+
+  </Col>
+</Columns>
+
+<Tabs>
+  <Tab label="One">
+
+  First <kbd>Ctrl</kbd> H<sub>2</sub>O x<sup>2</sup>
+
+  </Tab>
+  <Tab label="Two">
+
+  ```code file=README.md symbol="usage"
+  ```
+
+  </Tab>
+</Tabs>
+
+<Step>
+
+Step one with <Ref file="importer/client.py" symbol="Client.fetch" label="fetch" />.
+
+</Step>
+
+<Step>
+
+Step two with <Ref file="importer/retry.py" line={25} />.
+
+</Step>
+
+<Notes>
+Speaker notes.
+</Notes>
+
+---
+
+```mermaid title="Flow"
+flowchart LR
+  A --> B
+```

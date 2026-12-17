@@ -13,7 +13,8 @@ test('the built application connects over the WebSocket', async ({ page }) => {
   });
   try {
     await page.goto(server.url);
-    await expect(page).toHaveURL(`http://127.0.0.1:${server.port}/`);
+    // The token leaves the address bar after the exchange (A-17).
+    await expect(page).toHaveURL(new RegExp(`^http://127\\.0\\.0\\.1:${server.port}/(#.*)?$`));
     await expect(page.locator('[data-state="connected"]').first()).toBeVisible();
     expect(errors).toEqual([]);
     expect(external).toEqual([]);

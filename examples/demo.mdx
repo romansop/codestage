@@ -1,8 +1,91 @@
 ---
-title: Codestage example
+title: Importer retries — Codestage example
 root: sample-app
 ---
 
-# Codestage example
+# Importer retries
 
-A demo of the sample importer.
+Sprint 42 · Team Data · the example demo of Codestage
+
+- The importer now retries failed requests with a delay.
+- Braces in text are plain text: the API returns {"ok": true}, and a < b stays text.
+- Keys: press <kbd>→</kbd> for the next step, <kbd>?</kbd> for help.
+
+<Notes>
+Start with the incident of 3 December. Codestage shows these notes only in the presenter window.
+</Notes>
+
+---
+
+# How it works
+
+<Columns widths="3:2">
+  <Col>
+
+  ```code file=importer/retry.py symbol=RetryPolicy.backoff mark="2 **"
+  ```
+
+  </Col>
+  <Col>
+
+  ```mermaid title="Retry loop"
+  flowchart TD
+    Call --> Ok{Success?}
+    Ok -- yes --> Done
+    Ok -- no --> Wait["Wait base × 2ⁿ"] --> Call
+  ```
+
+  </Col>
+</Columns>
+
+<Step>
+
+The policy is used in <Ref file="importer/client.py" symbol="Client.fetch" />.
+
+</Step>
+
+<Step>
+
+<Callout type="success" title="Result">
+Three failures in a row no longer stop the import.
+</Callout>
+
+</Step>
+
+---
+
+# Configuration and data
+
+<Tabs>
+  <Tab label="YAML">
+
+  ```code file=config/importer.yaml symbol=retry
+  ```
+
+  </Tab>
+  <Tab label="JSON">
+
+  ```code file=data/sources.json symbol=defaults.retry
+  ```
+
+  </Tab>
+  <Tab label="README">
+
+  ```code file=README.md symbol="Usage"
+  ```
+
+  </Tab>
+</Tabs>
+
+---
+
+# A snippet
+
+```python title="Backoff in one line" highlight=2
+for attempt in range(max_tries):
+    delay = base * 2 ** attempt
+```
+
+<Callout type="warning" title="Breaking change">
+The `--force` flag is gone. Use `--dry-run` first.
+</Callout>

@@ -224,6 +224,8 @@ flowchart TD
 | `slide-break` | A heading whose source ends with a `---` line: a slide break without an empty line before it ([FMT-4]) |
 | `esm-text` | Warning: a paragraph that starts with `import` or `export` ([FMT-9]) |
 
+The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `file` (path outside the root, missing, or not readable), `range` (lines outside the file), `symbol-not-found`, `symbol-file-type`, `symbol-duplicate` (warning), `too-long` (warning), `highlight-range` (warning), `mark-not-found` (warning), `unknown-language` (warning), `mermaid-syntax`, `cwd`, `diff-git`, `output-file`. Each diagnostic has a hint ([AGT-3]); a fixture test verifies it.
+
 **3 Split.** The splitter cuts the tree at each top-level thematic break. For each slide it finds the title ([FMT-5]), numbers the `Step` components, moves `Notes` content into a separate tree, and gives each block its ID ([FMT-11]).
 
 **4 Resolve.** One resolver per block type turns the block into data. Resolvers run in parallel.
@@ -251,7 +253,7 @@ Symbol lookup ([EL-CODE-3], [D-9]): the file extension selects one of three look
 
 When the name is not found, the resolver puts the closest existing names in the hint.
 
-**5 Serialize.** Markdown content becomes an HTML tree (hast) with `remark-rehype`. Each block becomes a placeholder node `<cs-block id="…">`. Each component becomes a node `<cs-columns>`, `<cs-tab>`, and so on, with literal properties. The block data goes into a separate map. The result is the `DemoDocument` of [A-7].
+**5 Serialize.** Markdown content becomes an HTML tree (hast) with `mdast-util-to-hast`. Each block becomes a placeholder node `<cs-block id="…">`; each `Ref` becomes `<cs-ref id="…">`. Each component becomes a node `<cs-columns>`, `<cs-tab>`, and so on, with literal properties. An unknown tag becomes `<cs-invalid>`. The block data goes into a separate map. The result is the `DemoDocument` of [A-7].
 
 A fatal error in step 1 gives a document with diagnostics and no slides. Errors in steps 2 and 4 are local: the block becomes an error block that shows its diagnostic, and all other blocks render ([NFR-11]).
 
@@ -267,34 +269,36 @@ interface DemoDocument {
   file: string;                     // absolute path of the demo file
   root: string;                     // absolute project root
   meta: { title: string; theme: 'auto' | 'light' | 'dark' };
-  capabilities: { terminal: boolean; editable: boolean };
+  capabilities: { terminal: boolean; editable: boolean; setup: boolean; terminalReason?: string };
   slides: Slide[];
   blocks: Record<string, Block>;    // by block ID
   diagnostics: Diagnostic[];
+  stale: boolean;                   // slides of the last valid version during a fatal error (A-16)
 }
 
 interface Slide {
   index: number;
   title: string;
   steps: number;                    // count of Step components
-  content: HastRoot;                // contains cs-block and cs-* nodes
+  content: HastRoot;                // contains cs-block, cs-ref, and cs-* nodes
   notes: HastRoot | null;
 }
 
-type Block =
-  | { type: 'snippet'; id: string; title?: string; lang: string; code: HastRoot; emphasis: number[] }
-  | { type: 'code'; id: string; title: string; file: string; symbol?: string;
-      startLine: number; endLine: number; lang: string; code: HastRoot;
-      emphasis: number[]; editorUrl: string }
-  | { type: 'diff'; id: string; view: 'unified' | 'split'; files: DiffFile[] }
-  | { type: 'mermaid'; id: string; title?: string; source: string }
-  | { type: 'run'; id: string; title?: string; command: string; commandHtml: HastRoot;
-      editable: boolean; cwd: string; timeoutSec: number; expect: number;
-      view: OutputView; recording: RecordingInfo | null }
-  | { type: 'terminal'; id: string; title?: string; cwd: string; shell: string;
-      rows: number; prefill: string }
-  | { type: 'output'; id: string; title?: string; view: OutputView; text: string }
-  | { type: 'error'; id: string; original: string; source: string };
+// Highlighted code is a list of lines of tokens, not an HTML tree: smaller, and the browser needs no parser.
+interface Token { c: string; l?: string; d?: string; f?: number }   // text, light colour, dark colour, font style
+interface CodeLine { n: number; tokens: Token[]; emphasis?: boolean } // n: line number that the viewer shows
+
+type Block =                        // each type also has `line`: its line in the demo file
+  | { type: 'snippet'; id; title?; lang; lines: CodeLine[]; numbers: boolean }
+  | { type: 'code'; id; title; file; symbol?; startLine; endLine; lang; lines: CodeLine[]; editorUrl }
+  | { type: 'ref'; id; label; file; symbol?; startLine; endLine; lang; lines: CodeLine[]; editorUrl }
+  | { type: 'diff'; id; title?; view: 'unified' | 'split'; range?; files: DiffFile[] }
+  | { type: 'mermaid'; id; title?; source }
+  | { type: 'run'; id; title?; command; commandLines: CodeLine[]; editable; cwd; timeoutSec;
+      expect; view: OutputView; recordingKey; recording: RecordingInfo | null }
+  | { type: 'terminal'; id; title?; cwd; shell; rows; prefill; prefillLines: CodeLine[] }
+  | { type: 'output'; id; title?; view: OutputView; text; file? }
+  | { type: 'error'; id; original; source; diagnostics: Diagnostic[] };
 
 interface Diagnostic {
   severity: 'error' | 'warning';
@@ -306,8 +310,10 @@ interface Diagnostic {
 }
 
 type OutputView = 'auto' | 'text' | 'json' | 'table' | 'log';
-interface RecordingInfo { key: string; recordedAt: string; exitCode: number }
+interface RecordingInfo { key: string; recordedAt: string; exitCode: number; durationMs: number }
 ```
+
+`src/shared/model.ts` is the exact form of these types.
 
 `capabilities.terminal` is false when `node-pty` does not load or when the server runs with `--locked`. `capabilities.editable` is false with `--locked` ([SEC-5]).
 

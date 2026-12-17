@@ -106,7 +106,7 @@ Design: [A-6], [D-4]. Plan: [P1].
 ### 5.4 Blocks
 
 - <a id="fmt-6"></a>**FMT-6** A block is a fenced code block whose first word is a reserved type: `code`, `diff`, `mermaid`, `run`, `terminal`, `output`. Attributes follow the type on the same line. An attribute is `name=value`, `name="value with spaces"`, or a bare `name` (a flag that is true). An unknown attribute is an error.
-- <a id="fmt-7"></a>**FMT-7** A fenced code block with any other first word is a snippet ([EL-SNIP-1]). Standard Markdown code blocks therefore work without change.
+- <a id="fmt-7"></a>**FMT-7** A fenced code block with any other first word is a snippet ([EL-SNIP-1]). Standard Markdown code blocks therefore work without change. An unknown attribute of a snippet gives a warning, not an error, and Codestage ignores it.
 - Line sets, used by `lines` and `highlight`, are written as `12`, `40-72`, or `1-3,7,10-12`.
 
 ### 5.5 Components
