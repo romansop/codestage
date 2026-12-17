@@ -1,4 +1,5 @@
 // Slide view (UI-1, UI-3, UI-17): one slide, controls, "slide N of M".
+import { SetupControl } from './Setup';
 import { useEffect, useRef } from 'react';
 import { RenderTree } from '../render/Render';
 import { SlideContext } from '../render/context';
@@ -61,6 +62,7 @@ export function SlideFooter() {
         </button>
       </span>
       <span className="cs-footer-right">
+        <SetupControl />
         {errors + warnings > 0 ? (
           <button
             type="button"

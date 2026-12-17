@@ -37,7 +37,7 @@ export type ServerMessage =
   | { type: 'term.data'; termId: string; data: string }
   | { type: 'term.exit'; termId: string; exitCode: number }
   | { type: 'setup.output'; runId: string; stream: Stream; seq: number; data: string; command: string }
-  | ({ type: 'setup.exit'; ok: boolean } & RunExit)
+  | ({ type: 'setup.exit'; ok: boolean; error?: string } & RunExit)
   | { type: 'error'; code: string; message: string };
 
 export function isClientMessage(value: unknown): value is ClientMessage {

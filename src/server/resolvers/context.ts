@@ -90,7 +90,7 @@ export function checkProjectFile(root: string, path: string): PathCheck {
 }
 
 /** Working directory (FMT-10): relative to the project root; it can point outside it. */
-export function resolveCwd(ctx: ResolveContext, cwd: string | undefined): { abs: string; ok: boolean } {
+export function resolveCwd(ctx: Pick<ResolveContext, 'root' | 'fm'>, cwd: string | undefined): { abs: string; ok: boolean } {
   const abs = resolve(ctx.root, cwd ?? ctx.fm.cwd);
   return { abs, ok: existsSync(abs) && statSync(abs).isDirectory() };
 }

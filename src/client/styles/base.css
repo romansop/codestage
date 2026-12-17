@@ -813,21 +813,21 @@ button {
   margin-right: 0.5em;
   font-variant-numeric: tabular-nums;
 }
-.cs-dot {
+.cs-run-dot {
   width: 0.6em;
   height: 0.6em;
   border-radius: 50%;
   background: var(--muted);
 }
-.cs-st-running .cs-dot,
-.cs-st-starting .cs-dot {
+.cs-st-running .cs-run-dot,
+.cs-st-starting .cs-run-dot {
   background: var(--accent);
   animation: cs-pulse 1s ease-in-out infinite;
 }
 .cs-st-passed {
   color: var(--ok);
 }
-.cs-st-passed .cs-dot {
+.cs-st-passed .cs-run-dot {
   background: var(--ok);
 }
 .cs-st-failed,
@@ -835,12 +835,12 @@ button {
 .cs-st-error {
   color: var(--err);
 }
-.cs-st-failed .cs-dot,
-.cs-st-timedout .cs-dot,
-.cs-st-error .cs-dot {
+.cs-st-failed .cs-run-dot,
+.cs-st-timedout .cs-run-dot,
+.cs-st-error .cs-run-dot {
   background: var(--err);
 }
-.cs-st-stopped .cs-dot {
+.cs-st-stopped .cs-run-dot {
   background: var(--warn);
 }
 @keyframes cs-pulse {
@@ -849,7 +849,7 @@ button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cs-st-running .cs-dot {
+  .cs-st-running .cs-run-dot {
     animation: none;
   }
 }
@@ -1152,4 +1152,52 @@ button {
   padding: 0.5em 2em;
   background: var(--bg-soft);
   font-size: 0.95em;
+}
+
+/* recordings (REH-5, REH-6) */
+.cs-rec-offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.5em 0.75em;
+  font-size: 0.85em;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--border);
+}
+.cs-rec-label {
+  padding: 0.35em 0.75em;
+  font-size: 0.85em;
+  color: var(--fg);
+  background: repeating-linear-gradient(-45deg, var(--warn-soft), var(--warn-soft) 8px, var(--bg-soft) 8px, var(--bg-soft) 16px);
+  border-bottom: 1px solid var(--em-border);
+}
+.cs-rec-label strong {
+  color: var(--warn);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 0.4em;
+}
+
+/* setup Reset control (REH-8) */
+.cs-setup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.85em;
+}
+.cs-setup-out {
+  position: absolute;
+  bottom: 2.2em;
+  right: 0;
+  width: min(36em, 80vw);
+  max-height: 18em;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  z-index: 30;
 }

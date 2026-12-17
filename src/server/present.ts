@@ -9,6 +9,7 @@ import { clientDir, versionInfo } from './paths';
 import { type BuildResult, buildDocument, sortDiagnostics } from './pipeline';
 import { DocWatcher } from './watch/watcher';
 import { attachRuns } from './ws/runs';
+import { attachRecordings } from './ws/recordings';
 import { stopAllRuns } from './runner/runner';
 
 export interface PresentOptions {
@@ -188,6 +189,7 @@ export function onSession(setup: SessionSetup): void {
 export async function startPresent(opts: PresentOptions): Promise<RunningServer> {
   const session = new PresentSession(opts);
   attachRuns(session);
+  attachRecordings(session);
   for (const s of setups) await s(session);
   await session.load();
 

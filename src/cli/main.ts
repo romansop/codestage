@@ -3,6 +3,7 @@ import { Command, InvalidArgumentError, Option } from 'commander';
 import { versionInfo } from '../server/paths';
 import { presentCommand } from './present';
 import { runCheck } from './check';
+import { runRehearse, type RehearseFlags } from './rehearse';
 import { runElements } from './elements';
 
 function parsePort(value: string): number {
@@ -52,7 +53,9 @@ export function buildProgram(): Command {
     .option('--only <id>', 'Run one block')
     .option('--no-setup', 'Skip the setup commands')
     .option('--json', 'Print the report as JSON')
-    .action(() => notYet('rehearse'));
+    .action(async (file: string, flags: RehearseFlags) => {
+      process.exitCode = await runRehearse(file, flags);
+    });
 
   program
     .command('elements')

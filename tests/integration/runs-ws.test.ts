@@ -85,12 +85,14 @@ describe('run messages', () => {
     expect(all).not.toContain(TOKEN);
     expect(all).toContain('API_TOKEN=••••••');
     expect(all).toContain('PLAIN=visible-value');
+    // A passed live run of the unchanged command becomes the recording (REH-2), masked (REH-4).
+    expect(c.messages.find((m) => m.type === 'run.exit')).toMatchObject({ recorded: true });
   });
 
   it('runs a changed command only for an editable block (SEC-4)', async () => {
     const c = await connect();
     c.ws.send(JSON.stringify({ type: 'run.start', runId: 'b', blockId: 'edit', command: 'echo changed' }));
-    await c.next((m) => m.type === 'run.exit' && m.runId === 'b');
+    expect(await c.next((m) => m.type === 'run.exit' && m.runId === 'b')).toMatchObject({ recorded: false });
     expect(JSON.stringify(c.messages)).toContain('changed\\n');
     c.ws.send(JSON.stringify({ type: 'run.start', runId: 'c', blockId: 'env', command: 'echo injected' }));
     const refused = await c.next((m) => m.type === 'error');

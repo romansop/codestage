@@ -16,11 +16,13 @@ export interface FinishedRun {
 }
 
 type FinishHook = (run: FinishedRun) => Promise<boolean> | boolean;
-const finishHooks: FinishHook[] = [];
+const finishHooks = new WeakMap<PresentSession, FinishHook[]>();
 
-/** P3 adds the recording writer here. A hook returns true when it saved a recording. */
-export function onRunFinished(hook: FinishHook): void {
-  finishHooks.push(hook);
+/** The recording writer registers here. A hook returns true when it saved a recording. */
+export function onRunFinished(session: PresentSession, hook: FinishHook): void {
+  const list = finishHooks.get(session) ?? [];
+  list.push(hook);
+  finishHooks.set(session, list);
 }
 
 export function masker(session: PresentSession): { masker: Masker; envVars: Record<string, string>; error?: string } {
@@ -74,7 +76,7 @@ export function attachRuns(session: PresentSession): void {
     if (i >= 0) conn.cleanups.splice(i, 1);
     if (result.error) return conn.send({ type: 'run.error', runId: msg.runId, message: result.error });
     let recorded = false;
-    for (const hook of finishHooks) {
+    for (const hook of finishHooks.get(session) ?? []) {
       try {
         recorded = (await hook({ spec, command, unchanged: command === spec.command, result, chunks })) || recorded;
       } catch {

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { OutputBlock, RunBlock } from '../../shared/model';
 import { getState, setState, useStore, type RunState } from '../app/store';
 import { registerShortcut } from '../app/keyboard';
-import { commandOf, startRun, stopRun } from '../app/runs';
+import { commandOf, showRecordingOf, startRun, stopRun } from '../app/runs';
 import { CopyButton } from '../components/CopyButton';
 import { OutputViewer } from '../output/OutputViewer';
 import { CodeLines } from './CodeLines';
@@ -38,7 +38,7 @@ function Status({ run, expect }: { run: RunState; expect: number }) {
   const live = run.status === 'running' || run.status === 'starting';
   return (
     <span className={`cs-run-status cs-st-${run.status}`} data-testid="run-status" data-status={run.status} role="status">
-      <span className="cs-dot" aria-hidden />
+      <span className="cs-run-dot" aria-hidden />
       {STATUS_TEXT[run.status]}
       {live ? (
         <>
@@ -53,7 +53,6 @@ function Status({ run, expect }: { run: RunState; expect: number }) {
           {run.durationMs !== undefined ? ` · ${seconds(run.durationMs)}` : ''}
         </>
       ) : null}
-      {run.recording ? <span className="cs-badge-rec"> · recorded {new Date(run.recording.recordedAt).toLocaleString()}</span> : null}
     </span>
   );
 }
@@ -103,13 +102,24 @@ function CommandEditor({ block }: { block: RunBlock }) {
   );
 }
 
+function when(iso: string): string {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export function RunView({ block }: { block: RunBlock }) {
   const run = useStore((s) => s.runs[block.id]);
   const connected = useStore((s) => s.connection === 'connected');
   const live = run?.status === 'running' || run?.status === 'starting';
+  const failed = run && !run.recording && (run.status === 'failed' || run.status === 'timedout' || run.status === 'error');
   const actions = (
     <>
-      {run ? <Status run={run} expect={block.expect} /> : null}
+      {run && !run.recording ? <Status run={run} expect={block.expect} /> : null}
+      {block.recording && !run && !live ? (
+        <button type="button" className="cs-btn" onClick={() => void showRecordingOf(block)} title="Show the output of the last good run" data-testid="show-recording">
+          Show recording
+        </button>
+      ) : null}
       {live ? (
         <button type="button" className="cs-btn cs-stop" onClick={() => stopRun(block.id)} data-testid="stop">
           ■ Stop
@@ -148,6 +158,22 @@ export function RunView({ block }: { block: RunBlock }) {
       {run?.error ? (
         <div className="cs-run-error" role="alert">
           {run.error}
+        </div>
+      ) : null}
+      {failed && block.recording ? (
+        <div className="cs-rec-offer" role="alert" data-testid="recording-banner">
+          <span>
+            This run {run.status === 'timedout' ? 'timed out' : 'failed'}. A recording of a good run from {when(block.recording.recordedAt)} exists.
+          </span>
+          <button type="button" className="cs-btn cs-btn-primary" onClick={() => void showRecordingOf(block)} data-testid="show-recording">
+            Show recording
+          </button>
+        </div>
+      ) : null}
+      {run?.recording ? (
+        <div className="cs-rec-label" data-testid="recorded-label">
+          <strong>Recorded</strong> {when(run.recording.recordedAt)} · not live · exit {run.exitCode}
+          {run.durationMs !== undefined ? ` · ${seconds(run.durationMs)}` : ''}
         </div>
       ) : null}
       {run && run.status !== 'error' ? <OutputViewer key={run.runId} chunks={run.chunks} live={live} view={block.view} truncated={run.truncated} /> : null}

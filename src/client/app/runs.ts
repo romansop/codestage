@@ -38,6 +38,22 @@ export function stopRun(blockId: string): void {
   send({ type: 'run.stop', runId: r.runId });
 }
 
+/** Fetches the recording of a block and shows it in place of a live run (REH-5). */
+export async function showRecordingOf(block: RunBlock): Promise<void> {
+  if (!block.recording) return;
+  const res = await fetch(`/api/recordings/${encodeURIComponent(block.recording.key)}`, { headers: { accept: 'application/json' } });
+  if (!res.ok) {
+    setState((s) => ({
+      runs: {
+        ...s.runs,
+        [block.id]: { runId: `recording-${block.id}`, blockId: block.id, command: block.command, status: 'error', startedAt: Date.now(), chunks: [], bytes: 0, error: 'The recording is not available any more. Run rehearse again.' },
+      },
+    }));
+    return;
+  }
+  showRecording(block.id, (await res.json()) as Parameters<typeof showRecording>[1], block.expect);
+}
+
 /** Shows recorded output instead of a live run (REH-5, REH-6). */
 export function showRecording(blockId: string, rec: { command: string; recordedAt: string; exitCode: number; durationMs: number; chunks: { s: 'o' | 'e'; d: string }[] }, expect: number): void {
   const chunks: OutputChunk[] = rec.chunks.map((c) => ({ stream: c.s === 'o' ? 'stdout' : 'stderr', data: c.d }));
@@ -86,6 +102,7 @@ function flushOutput(): void {
 }
 
 function handle(msg: ServerMessage): void {
+  if (handleSetup(msg)) return;
   switch (msg.type) {
     case 'run.started':
       update(msg.runId, () => ({ status: 'running', startedAt: msg.startedAt }));
@@ -120,6 +137,49 @@ function handle(msg: ServerMessage): void {
     case 'error':
       if (msg.code === 'refused' && lastStartRunId) update(lastStartRunId, () => ({ status: 'error', error: msg.message }));
       break;
+  }
+}
+
+const SETUP_ID = 'setup';
+let setupRunId: string | null = null;
+
+/** Runs the setup commands of the front matter again (REH-8). */
+export function startSetup(): void {
+  const cur = getState().setup;
+  if (cur && (cur.status === 'running' || cur.status === 'starting')) return;
+  setupRunId = newId();
+  setState({ setup: { runId: setupRunId, blockId: SETUP_ID, command: '', status: 'starting', startedAt: Date.now(), chunks: [], bytes: 0 } });
+  send({ type: 'setup.start', runId: setupRunId });
+}
+
+function updateSetup(runId: string, fn: (r: RunState) => Partial<RunState>): boolean {
+  if (runId !== setupRunId) return false;
+  setState((s) => (s.setup && s.setup.runId === runId ? { setup: { ...s.setup, ...fn(s.setup) } } : {}));
+  return true;
+}
+
+function handleSetup(msg: ServerMessage): boolean {
+  switch (msg.type) {
+    case 'run.started':
+      return updateSetup(msg.runId, () => ({ status: 'running', startedAt: msg.startedAt }));
+    case 'setup.output':
+      return updateSetup(msg.runId, (r) => ({
+        command: msg.command,
+        chunks: [...r.chunks, { stream: msg.stream, data: msg.data }],
+        bytes: r.bytes + msg.data.length,
+      }));
+    case 'setup.exit':
+      return updateSetup(msg.runId, () => ({
+        status: msg.ok ? 'passed' : 'failed',
+        exitCode: msg.exitCode,
+        durationMs: msg.durationMs,
+        endedAt: Date.now(),
+        ...(msg.error ? { error: msg.error } : {}),
+      }));
+    case 'run.error':
+      return updateSetup(msg.runId, () => ({ status: 'error', error: msg.message }));
+    default:
+      return false;
   }
 }
 

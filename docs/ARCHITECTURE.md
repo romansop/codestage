@@ -367,7 +367,7 @@ One WebSocket connection per browser window carries all live traffic. Each messa
 | `term.ready` | `termId` | The shell is running |
 | `term.data` | `termId`, `data` | Terminal output |
 | `term.exit` | `termId`, `exitCode` | The shell ended |
-| `setup.output`, `setup.exit` | as for `run` | Progress of the setup commands |
+| `setup.output`, `setup.exit` | as for `run`; `setup.output` adds `command`, `setup.exit` adds `ok` and `error` | Progress of the setup commands |
 | `error` | `code`, `message` | A refused message, for example in locked mode |
 
 ```mermaid
@@ -460,11 +460,13 @@ interface Recording {
 }
 ```
 
-The store writes to a temporary file and renames it, so a reader never sees half a file.
+The store writes to a temporary file and renames it, so a reader never sees half a file. When the store creates the folder `.codestage/`, it writes a file `.codestage/.gitignore` with the pattern `*`. Git then ignores the recordings in every project, also when the demo was not made with `codestage init` ([R-7]).
 
 **Writers ([REH-2]).** `rehearse` writes each run that passes. The WebSocket handler writes a live run when the command is unchanged and the exit code is the expected one.
 
-**Rehearse ([REH-7], [REH-9]).** The `rehearse` command: runs the pipeline; stops if there are errors; runs the setup commands with the runner; runs each `run` block in order with the runner; writes recordings; deletes recording files whose key matches no current block; prints the report.
+**Rehearse ([REH-7], [REH-9]).** The `rehearse` command: runs the pipeline; stops if there are errors; runs the setup commands with the runner; runs each `run` block in order with the runner; writes recordings; deletes recording files whose key matches no current block; prints the report. A run passes when it ends by itself with the expected exit code: a stopped or timed-out run never passes. With `--only`, rehearse deletes no recordings. For a failed run, the report shows the last 12 lines of its output.
+
+**Setup in present mode ([REH-8]).** The Reset control sends `setup.start`. The server runs the setup commands in the working directory of the front matter, with the same environment and masking as a run. The commands come from the demo file, as fixed commands do, so `--locked` does not turn Reset off.
 
 ---
 
@@ -567,7 +569,7 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 | <a id="r-4"></a>**R-4** | Masking misses a secret in a format that no pattern covers | A secret shows on the shared screen | Rehearse shows the real output before the demo. The `mask` field adds patterns. The documentation states the limit |
 | <a id="r-5"></a>**R-5** | A very large diff or output makes the page slow | Slow slide | Size limits ([RUN-9]); virtual lists; a diff with many files starts collapsed |
 | <a id="r-6"></a>**R-6** | The toolchain has new major versions (TypeScript 7, Vite 8) that some tools may not yet support | Build problems | **Settled in [P0]:** TypeScript 7 does not work with `typescript-eslint`, so TypeScript is pinned to 6.0. Vite 8 works |
-| <a id="r-7"></a>**R-7** | A recording contains data that must not go to git | Data leak through a commit | `codestage init` adds `.codestage/` to `.gitignore`. Masking runs before the write ([REH-4]) |
+| <a id="r-7"></a>**R-7** | A recording contains data that must not go to git | Data leak through a commit | The store writes `.codestage/.gitignore` with `*` ([A-13]). `codestage init` adds `.codestage/` to `.gitignore`. Masking runs before the write ([REH-4]) |
 | <a id="r-8"></a>**R-8** | `npm install` in the clone downloads the dependencies from an npm registry. The company network can block the public registry | Installation fails on the Mac | Use the registry mirror of the company. [P0] tests a fresh installation on the Mac early |
 | <a id="r-9"></a>**R-9** | The build runs on the Mac during installation. The build tools (Vite, tsup, TypeScript 7) contain native programs with no publisher signature, as `node-pty` does ([R-1]) | Installation fails on the Mac | [P0] tests a fresh installation on the Mac early. Fallback: a `release` branch that contains the built `dist` folder. The Mac then installs only the run-time dependencies, which are JavaScript and WebAssembly, except `node-pty` |
 
@@ -673,6 +675,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [R-2]: #r-2
 [R-3]: #r-3
 [R-6]: #r-6
+[R-7]: #r-7
 [R-9]: #r-9
 [REH-1]: SPECIFICATION.md#reh-1
 [REH-2]: SPECIFICATION.md#reh-2
