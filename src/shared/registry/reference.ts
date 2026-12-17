@@ -18,6 +18,7 @@ export function attrTypeLabel(def: AttrDef): string {
 }
 
 export function syntaxOf(el: ElementDef): string {
+  if (el.kind === 'markdown') return '![alt text](path "title")';
   const attrs = Object.entries(el.attributes)
     .map(([n, d]) => (d.type === 'flag' ? `[${n}]` : d.required ? `${n}=…` : `[${n}=…]`))
     .join(' ');
@@ -92,7 +93,9 @@ export function elementMarkdown(el: ElementDef): string {
     out.push('');
   }
   const body =
-    el.body === 'none'
+    el.kind === 'markdown'
+      ? 'Markdown syntax: no attributes, no fence.'
+      : el.body === 'none'
       ? el.kind === 'block'
         ? 'Body: must be empty.'
         : 'No content.'

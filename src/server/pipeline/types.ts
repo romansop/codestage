@@ -1,17 +1,17 @@
-import type { Code, Nodes, Parents } from 'mdast';
+import type { Code, Image, Nodes, Parents } from 'mdast';
 import type { MdxJsxFlowElement, MdxJsxTextElement } from 'mdast-util-mdx-jsx';
 import type { Diagnostic } from '../../shared/model';
 import type { AttrValue, ElementDef } from '../../shared/registry';
 
 export type JsxElement = MdxJsxFlowElement | MdxJsxTextElement;
 
-export type SourceBlockType = 'snippet' | 'code' | 'diff' | 'mermaid' | 'run' | 'terminal' | 'output' | 'ref';
+export type SourceBlockType = 'snippet' | 'code' | 'diff' | 'mermaid' | 'run' | 'terminal' | 'output' | 'ref' | 'image';
 
 /** One block found in the source: a fenced block, or an inline Ref. */
 export interface SourceBlock {
   type: SourceBlockType;
   element: ElementDef;
-  node: Code | JsxElement;
+  node: Code | JsxElement | Image;
   /** Validated attribute values; on failure, the raw values that could be read. */
   attrs: Record<string, AttrValue>;
   /** Snippet language as written. */

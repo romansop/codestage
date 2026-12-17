@@ -16,7 +16,8 @@ export interface AttrDef {
 
 export interface ElementDef {
   name: string;
-  kind: 'block' | 'component';
+  /** markdown: written in Markdown syntax, not as a fence or a tag (the image). */
+  kind: 'block' | 'component' | 'markdown';
   summary: string;
   /** Requirement IDs of docs/SPECIFICATION.md. */
   spec: readonly string[];

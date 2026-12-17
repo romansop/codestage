@@ -137,6 +137,7 @@ Design: [A-5], [A-6], [A-15]. Plan: [P1], [P2], [P4], [P5].
 | `terminal` | block | Interactive shell | [6.6](#66-terminal) |
 | `output` | block | Static data in the output viewer | [6.7](#67-output) |
 | `Columns`, `Tabs`, `Step`, `Callout`, `Ref`, `Notes` | component | Layout, reveal, references, speaker notes | [6.8](#68-components) |
+| image | Markdown | Picture from a project file, for example a screenshot | [6.9](#69-images) |
 
 ### 6.1 Snippet
 
@@ -318,6 +319,20 @@ Mention ticket IMP-311 here.
 - <a id="el-ref-1"></a>**EL-REF-1** `<Ref file="..." />` is an inline reference to source code. It accepts `line`, `lines`, or `symbol`, and an optional `label`. It shows as a chip with the path and the line. `check` verifies the target in the same way as for a `code` block.
 - <a id="el-ref-2"></a>**EL-REF-2** A click on a `Ref` opens an overlay with the referenced code. The overlay has a control to open the file in the editor ([UI-15]).
 - <a id="el-notes-1"></a>**EL-NOTES-1** `<Notes>` holds speaker notes. The slide does not show them. The presenter window shows them ([UI-7]).
+
+### 6.9 Images
+
+````markdown
+![The import report after the sync](docs/report.png "Import report")
+
+Click the <kbd>Sync</kbd> button ![](docs/icons/sync.svg) to start.
+````
+
+- <a id="el-img-1"></a>**EL-IMG-1** The Markdown image syntax shows a picture from a project file: `![alt text]`, then the path and an optional title in parentheses, `(path "title")`. The path is relative to the project root, in the same way as `file` ([FMT-10]). Valid types are PNG, JPEG, GIF, SVG, and WebP, by the file extension. `check` reports an error for a missing file, for a path outside the root, and for another type. A reference-style image (`![alt][name]`) is an error: write the path in the image.
+- <a id="el-img-2"></a>**EL-IMG-2** An image address of another machine (`http:`, `https:`, `//`) is an error, because the page loads nothing from the network ([NFR-8]). The hint says: save the picture in the project. A `data:image/…` address is valid.
+- <a id="el-img-3"></a>**EL-IMG-3** Codestage reads the image file at the time of rendering and reloads the slide when the file changes ([A-16]). A file over 2 MB gives a warning; a file over 10 MB is an error.
+- <a id="el-img-4"></a>**EL-IMG-4** An image that is alone in its paragraph shows as a block: in a frame with a header, as wide as the slide or the column at most, with its aspect ratio. The header shows the title, else the alt text, else the path. The block has full screen with pan and zoom ([UI-8], [UI-9]). An image inside a sentence shows inline, at the height of the text.
+- <a id="el-img-5"></a>**EL-IMG-5** An image without alt text gives a warning. The alt text describes the picture for screen readers and is the default header text.
 
 ---
 
@@ -608,7 +623,9 @@ python -m importer --help
 [EL-CODE-9]: #el-code-9
 [EL-SNIP-1]: #el-snip-1
 [EL-SNIP-2]: #el-snip-2
+[FMT-10]: #fmt-10
 [FMT-11]: #fmt-11
+[NFR-8]: #nfr-8
 [NFR-10]: #nfr-10
 [OUT-3]: #out-3
 [OUT-4]: #out-4
@@ -633,5 +650,7 @@ python -m importer --help
 [SEC-7]: #sec-7
 [UI-4]: #ui-4
 [UI-7]: #ui-7
+[UI-8]: #ui-8
+[UI-9]: #ui-9
 [UI-14]: #ui-14
 [UI-15]: #ui-15

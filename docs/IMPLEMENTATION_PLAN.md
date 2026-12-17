@@ -266,6 +266,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P7-T5 | Installation verification from a fresh clone on Linux and on the Mac: no administrator rights, no compiler on macOS, no network requests in present mode | [NFR-2], [NFR-4], [NFR-5], [NFR-8], [NFR-12] | [A-18] | M |
 | P7-T6 | Update path: the script `npm run update`; installation and update instructions | [NFR-12] | [A-18], [R-8] | S |
 | P7-T7 | README with installation, a first demo, and the security notes | — | — | S |
+| P7-T8 | Images: Markdown image syntax for screenshots and pictures from project files, as `data:` URLs in the document; registry entry; a screenshot slide in the tour. Added after the first review of the tour | [EL-IMG-1], [EL-IMG-2], [EL-IMG-3], [EL-IMG-4], [EL-IMG-5] | [A-6], [A-7], [A-15] | S |
 
 **Exit criteria:**
 - The acceptance test of [AGT-4] passes.
@@ -321,6 +322,7 @@ Suggested order, by value for a demo and by cost.
 | [EL-RUN-1] to [EL-RUN-5], [EL-OUT-1] to [EL-OUT-3] | [P2] |
 | [EL-CODE-3], [EL-CODE-7] to [EL-CODE-9], [EL-DIFF-1] to [EL-DIFF-4], [EL-REF-1], [EL-REF-2] | [P4] |
 | [EL-TERM-1] to [EL-TERM-5] | [P5] |
+| [EL-IMG-1] to [EL-IMG-5] | [P7] |
 | [RUN-1] to [RUN-13], [OUT-1] to [OUT-9] | [P2] |
 | [REH-1] to [REH-9] | [P3] |
 | [UI-1], [UI-3], [UI-4], [UI-5], [UI-13], [UI-17] | [P1] |
@@ -443,6 +445,11 @@ The test passes when it prints `pty-ok`.
 [EL-DIFF-2]: SPECIFICATION.md#el-diff-2
 [EL-DIFF-3]: SPECIFICATION.md#el-diff-3
 [EL-DIFF-4]: SPECIFICATION.md#el-diff-4
+[EL-IMG-1]: SPECIFICATION.md#el-img-1
+[EL-IMG-2]: SPECIFICATION.md#el-img-2
+[EL-IMG-3]: SPECIFICATION.md#el-img-3
+[EL-IMG-4]: SPECIFICATION.md#el-img-4
+[EL-IMG-5]: SPECIFICATION.md#el-img-5
 [EL-MMD-1]: SPECIFICATION.md#el-mmd-1
 [EL-MMD-2]: SPECIFICATION.md#el-mmd-2
 [EL-MMD-3]: SPECIFICATION.md#el-mmd-3

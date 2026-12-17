@@ -298,6 +298,23 @@ The --force flag is gone.
 Mention ticket IMP-311 here.
 </Notes>`,
   },
+  {
+    name: 'image',
+    kind: 'markdown',
+    summary: 'A picture from a project file, for example a screenshot, in Markdown image syntax',
+    spec: ['EL-IMG-1', 'EL-IMG-2', 'EL-IMG-3', 'EL-IMG-4', 'EL-IMG-5'],
+    attributes: {},
+    body: 'none',
+    rules: [
+      'The path is relative to the project root, like file= of a code block',
+      'Types: PNG, JPEG, GIF, SVG, WebP. Over 2 MB gives a warning; over 10 MB is an error',
+      'An address of another machine (http:, https:, //) is an error: save the picture in the project',
+      'Alone in its paragraph, the image shows as a block with a header and full screen (f). Inside a sentence, it shows at the height of the text',
+      'The header shows the title, else the alt text. An image without alt text gives a warning',
+      'Write the path in the image: a reference-style image (![alt][name]) is an error',
+    ],
+    example: `![The import report after the sync](docs/report.png "Import report")`,
+  },
 ];
 
 /** HTML tags that are valid in the text (FMT-8). */

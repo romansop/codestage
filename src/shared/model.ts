@@ -163,6 +163,23 @@ export interface OutputBlock {
   line: number;
 }
 
+/** A picture from a project file (EL-IMG-1 … 5). */
+export interface ImageBlock {
+  type: 'image';
+  id: string;
+  /** Path relative to the project root; empty for a data: address. */
+  file: string;
+  alt: string;
+  title?: string;
+  /** The picture as a data: URL: the browser never asks the server for a file (D-3). */
+  src: string;
+  bytes: number;
+  /** True when the image stands in a sentence. */
+  inline: boolean;
+  editorUrl?: string;
+  line: number;
+}
+
 export interface RefBlock {
   type: 'ref';
   id: string;
@@ -196,6 +213,7 @@ export type Block =
   | TerminalBlock
   | OutputBlock
   | RefBlock
+  | ImageBlock
   | ErrorBlock;
 
 export type BlockType = Block['type'];

@@ -1,5 +1,5 @@
 // Step 2: validate (A-6, AGT-3). Each diagnostic has a rule, a position, a message, and a hint.
-import type { Code, Heading, Nodes, Paragraph, Root } from 'mdast';
+import type { Code, Heading, Image, Nodes, Paragraph, Root } from 'mdast';
 import type { MdxJsxAttribute, MdxJsxExpressionAttribute } from 'mdast-util-mdx-jsx';
 import type { Diagnostic } from '../../shared/model';
 import { parseAttributes } from '../../shared/attrs';
@@ -60,9 +60,97 @@ function walk(node: Nodes, ancestors: string[], ctx: Ctx): void {
     for (const child of node.children) walk(child as Nodes, [...ancestors, name], ctx);
     return;
   }
+  if (node.type === 'image') {
+    handleImage(node, true, ctx);
+    return;
+  }
+  if (node.type === 'imageReference') {
+    ctx.diagnostics.push({
+      severity: 'error',
+      rule: 'image-reference',
+      message: 'A reference-style image is not supported',
+      hint: 'Write the path in the image: ![alt text](path/to/picture.png).',
+      ...pos(node),
+    });
+    return;
+  }
   if (node.type === 'heading') checkSlideBreak(node, ctx);
-  if (node.type === 'paragraph') checkEsmText(node, ancestors, ctx);
+  if (node.type === 'paragraph') {
+    checkEsmText(node, ancestors, ctx);
+    if (imagesAlone(node)) {
+      for (const child of node.children) if (child.type === 'image') handleImage(child, false, ctx);
+      return;
+    }
+  }
   if (hasChildren(node)) for (const child of node.children) walk(child as Nodes, ancestors, ctx);
+}
+
+// ---------- images (EL-IMG-1 … 5) ----------
+
+/** True when the paragraph holds only images, apart from white space and line breaks: they show as blocks. */
+export function imagesAlone(node: Paragraph): boolean {
+  let images = 0;
+  for (const c of node.children) {
+    if (c.type === 'image') images++;
+    else if (c.type === 'break') continue;
+    else if (c.type === 'text' && c.value.trim() === '') continue;
+    else return false;
+  }
+  return images > 0;
+}
+
+export const IMAGE_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+function handleImage(node: Image, inline: boolean, ctx: Ctx): void {
+  const { line, column } = pos(node);
+  const el = getElement('image')!;
+  const url = node.url.trim();
+  const diagnostics: Diagnostic[] = [];
+  const add = (d: Omit<Diagnostic, 'line' | 'column'>) => diagnostics.push({ ...d, line, column });
+  if (url === '') {
+    add({ severity: 'error', rule: 'file', message: 'The image has no path', hint: 'Write the path in the parentheses: ![alt text](path/to/picture.png).' });
+  } else if (/^data:/i.test(url)) {
+    if (!/^data:image\/(png|jpeg|gif|svg\+xml|webp)[;,]/i.test(url))
+      add({ severity: 'error', rule: 'image-type', message: 'The data: address is not a PNG, JPEG, GIF, SVG, or WebP picture', hint: 'Save the picture in the project and use its path.' });
+  } else if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) {
+    add({
+      severity: 'error',
+      rule: 'image-remote',
+      message: `The image address "${url}" is on another machine; the page loads nothing from the network`,
+      hint: 'Save the picture in the project, for example docs/screenshots/, and write its path relative to the project root.',
+    });
+  } else {
+    const ext = (/\.[a-z0-9]+$/i.exec(url.split(/[?#]/)[0] ?? '')?.[0] ?? '').toLowerCase();
+    if (!IMAGE_TYPES[ext])
+      add({ severity: 'error', rule: 'image-type', message: `"${url}" is not a PNG, JPEG, GIF, SVG, or WebP file`, hint: 'Use a file with the extension .png, .jpg, .jpeg, .gif, .svg, or .webp.' });
+  }
+  if (!node.alt?.trim())
+    add({ severity: 'warning', rule: 'image-alt', message: 'The image has no alt text', hint: 'Describe the picture in the brackets: ![The import report](…). It is also the header text.' });
+  const valid = !diagnostics.some((d) => d.severity === 'error');
+  ctx.diagnostics.push(...diagnostics);
+  const block: SourceBlock = {
+    type: 'image',
+    element: el,
+    node,
+    attrs: { file: url, alt: node.alt ?? '', ...(node.title ? { title: node.title } : {}), inline },
+    body: '',
+    valid,
+    diagnostics,
+    id: '',
+    slide: 0,
+    line,
+    column,
+    source: sourceOf(node, ctx) || `![${node.alt ?? ''}](${url})`,
+  };
+  ctx.blocks.push(block);
+  ctx.blockByNode.set(node, block);
 }
 
 // ---------- fenced blocks ----------

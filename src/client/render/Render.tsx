@@ -4,12 +4,14 @@ import { toJsxRuntime, type Components } from 'hast-util-to-jsx-runtime';
 import type { Root } from 'hast';
 import { BlockHost } from '../blocks/BlockHost';
 import { RefChip } from '../components/Ref';
+import { InlineImage } from '../blocks/Image';
 import { Callout, Col, Columns, Invalid, Step, Tab, Tabs } from '../components/layout';
 
 /** Maps each element name of the registry to its React component. A test checks that each entry has one. */
 export const COMPONENT_MAP = {
   'cs-block': BlockHost,
   'cs-ref': RefChip,
+  'cs-image': InlineImage,
   'cs-columns': Columns,
   'cs-col': Col,
   'cs-tabs': Tabs,

@@ -7,6 +7,7 @@ import { resolveCode, resolveRef } from '../resolvers/code';
 import { resolveMermaid } from '../resolvers/mermaid';
 import { resolveOutput, resolveRun, resolveTerminal } from '../resolvers/run';
 import { resolveDiff } from '../resolvers/diff';
+import { resolveImage } from '../resolvers/image';
 
 type Resolver = (src: SourceBlock, ctx: ResolveContext) => Promise<Resolved>;
 
@@ -19,6 +20,7 @@ const resolvers: Partial<Record<SourceBlockType, Resolver>> = {
   run: resolveRun,
   terminal: resolveTerminal,
   output: resolveOutput,
+  image: resolveImage,
 };
 
 export function registerResolver(type: SourceBlockType, resolver: Resolver): void {

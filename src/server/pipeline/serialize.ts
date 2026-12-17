@@ -1,10 +1,11 @@
 // Step 5: serialize (A-6). Markdown to an HTML tree; blocks become <cs-block id>; components become <cs-*>.
-import { toHast, type Handler, type State } from 'mdast-util-to-hast';
+import { defaultHandlers, toHast, type Handler, type State } from 'mdast-util-to-hast';
 import type { Element, ElementContent, Root as HastRoot } from 'hast';
-import type { Nodes, Root, RootContent } from 'mdast';
+import type { Nodes, Paragraph, Root, RootContent } from 'mdast';
 import { HTML_TAGS } from '../../shared/registry';
 import type { JsxElement, ValidationResult } from './types';
 import type { SourceSlide } from './slides';
+import { imagesAlone } from './validate';
 
 function el(tagName: string, properties: Element['properties'], children: ElementContent[] = []): Element {
   return { type: 'element', tagName, properties, children };
@@ -29,12 +30,31 @@ export function slideToHast(nodes: RootContent[], slide: SourceSlide, validation
     if (name === 'Step') props.index = slide.stepIndex.get(node) ?? 0;
     return el(`cs-${name.toLowerCase()}`, props, children);
   };
+  // An image alone in its paragraph is a block; an image in a sentence stays inline (EL-IMG-4).
+  const imageHandler: Handler = (_state: State, node: Nodes) => {
+    const block = validation.blockByNode.get(node);
+    return el('cs-image', { id: block?.id ?? '' });
+  };
+  const paragraphHandler: Handler = (state: State, node: Nodes) => {
+    const p = node as Paragraph;
+    if (!imagesAlone(p)) return defaultHandlers.paragraph(state, p);
+    const out: Element[] = [];
+    for (const c of p.children) {
+      if (c.type !== 'image') continue;
+      out.push(el('cs-block', { id: validation.blockByNode.get(c)?.id ?? '' }));
+    }
+    return out;
+  };
   const root: Root = { type: 'root', children: nodes };
   const hast = toHast(root, {
     handlers: {
       code: blockHandler,
       mdxJsxFlowElement: jsxHandler,
       mdxJsxTextElement: jsxHandler,
+      image: imageHandler,
+      // A reference-style image is an error (EL-IMG-1); its address never reaches the page.
+      imageReference: () => undefined,
+      paragraph: paragraphHandler,
     },
     allowDangerousHtml: false,
   }) as HastRoot;

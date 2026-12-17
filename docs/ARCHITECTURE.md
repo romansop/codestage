@@ -223,6 +223,7 @@ flowchart TD
 | `duplicate-id` | Explicit IDs are unique ([FMT-11]) |
 | `slide-break` | A heading whose source ends with a `---` line: a slide break without an empty line before it ([FMT-4]) |
 | `esm-text` | Warning: a paragraph that starts with `import` or `export` ([FMT-9]) |
+| `image-remote`, `image-reference`, `image-alt` | An image address of another machine; a reference-style image; a warning for an image without alt text ([EL-IMG-1], [EL-IMG-2], [EL-IMG-5]) |
 
 The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `file` (path outside the root, missing, or not readable), `range` (lines outside the file), `symbol-not-found`, `symbol-file-type`, `symbol-duplicate` (warning), `too-long` (warning), `highlight-range` (warning), `mark-not-found` (warning), `unknown-language` (warning), `mermaid-syntax`, `cwd`, `diff-git`, `diff-body`, `output-file`. Each diagnostic has a hint ([AGT-3]); a fixture test verifies it.
 
@@ -240,6 +241,7 @@ The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `fil
 | `terminal` | Compute working directory and shell | Working directory not found |
 | `output` | Read the file, or take the body. Convert a YAML file to JSON text ([EL-OUT-3]) | File not found; invalid YAML |
 | `Ref` | As `code`, for the referenced range | As `code` ([EL-REF-1]) |
+| image | Check the path ([FMT-10]) and the type; read the file; encode it as a `data:` URL; add the file to the watch list ([EL-IMG-3]) | `file`, `image-type`, `image-size` ([EL-IMG-1], [EL-IMG-3]) |
 
 Highlighting: Shiki loads the grammars for Python, YAML, JSON, Markdown, shell, and diff when the server starts. It loads each other grammar on first use ([EL-SNIP-2]).
 
@@ -253,7 +255,7 @@ Symbol lookup ([EL-CODE-3], [D-9]): the file extension selects one of three look
 
 When the name is not found, the resolver puts the closest existing names in the hint.
 
-**5 Serialize.** Markdown content becomes an HTML tree (hast) with `mdast-util-to-hast`. Each block becomes a placeholder node `<cs-block id="…">`; each `Ref` becomes `<cs-ref id="…">`. Each component becomes a node `<cs-columns>`, `<cs-tab>`, and so on, with literal properties. An unknown tag becomes `<cs-invalid>`. The block data goes into a separate map. The result is the `DemoDocument` of [A-7].
+**5 Serialize.** Markdown content becomes an HTML tree (hast) with `mdast-util-to-hast`. Each block becomes a placeholder node `<cs-block id="…">`; each `Ref` becomes `<cs-ref id="…">`. An image that is alone in its paragraph replaces the paragraph with `<cs-block id="…">`; an image inside a sentence becomes `<cs-image id="…">` ([EL-IMG-4]). The image data is a `data:` URL in the block map, so no HTTP route serves project files ([D-3], [SEC-6]). Each component becomes a node `<cs-columns>`, `<cs-tab>`, and so on, with literal properties. An unknown tag becomes `<cs-invalid>`. The block data goes into a separate map. The result is the `DemoDocument` of [A-7].
 
 A fatal error in step 1 gives a document with diagnostics and no slides. Errors in steps 2 and 4 are local: the block becomes an error block that shows its diagnostic, and all other blocks render ([NFR-11]).
 
@@ -298,6 +300,7 @@ type Block =                        // each type also has `line`: its line in th
       expect; view: OutputView; recordingKey; recording: RecordingInfo | null }
   | { type: 'terminal'; id; title?; cwd; shell; rows; prefill; prefillLines: CodeLine[] }
   | { type: 'output'; id; title?; view: OutputView; text; file? }
+  | { type: 'image'; id; file; alt; title?; src; bytes }     // src: a data: URL (EL-IMG-3)
   | { type: 'error'; id; original; source; diagnostics: Diagnostic[] };
 
 interface Diagnostic {
@@ -636,6 +639,11 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [EL-COL-1]: SPECIFICATION.md#el-col-1
 [EL-DIFF-1]: SPECIFICATION.md#el-diff-1
 [EL-DIFF-4]: SPECIFICATION.md#el-diff-4
+[EL-IMG-1]: SPECIFICATION.md#el-img-1
+[EL-IMG-2]: SPECIFICATION.md#el-img-2
+[EL-IMG-3]: SPECIFICATION.md#el-img-3
+[EL-IMG-4]: SPECIFICATION.md#el-img-4
+[EL-IMG-5]: SPECIFICATION.md#el-img-5
 [EL-MMD-2]: SPECIFICATION.md#el-mmd-2
 [EL-OUT-3]: SPECIFICATION.md#el-out-3
 [EL-REF-1]: SPECIFICATION.md#el-ref-1

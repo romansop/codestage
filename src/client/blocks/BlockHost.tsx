@@ -5,6 +5,7 @@ import { useStore } from '../app/store';
 import { CodeBlockView, SnippetView } from './Code';
 import { ErrorBlockView } from './ErrorBlock';
 import { CodeLines } from './CodeLines';
+import { ImageView } from './Image';
 import { useSlide } from '../render/context';
 
 const MermaidView = lazy(() => import('./Mermaid'));
@@ -46,6 +47,8 @@ function view(block: Block): ReactNode {
           <MermaidView block={block} />
         </Suspense>
       );
+    case 'image':
+      return <ImageView block={block} />;
     case 'error':
       return <ErrorBlockView block={block} />;
     default: {
@@ -76,6 +79,8 @@ function preview(block: Block): ReactNode {
       return head('Diff', `${block.files.length} file${block.files.length === 1 ? '' : 's'}`);
     case 'output':
       return head('Output', block.title);
+    case 'image':
+      return <img className="cs-preview-image" src={block.src} alt={block.alt} />;
     case 'error':
       return head('Error', block.diagnostics[0]?.message);
     default:

@@ -30,6 +30,7 @@ Codestage renders one `.mdx` file as a presentation in the browser. The demo sho
 | The application at work | `run` with a command that ends. Prefer `--json` output: a JSON object shows as a tree, a list of objects as a table, JSON Lines as a log |
 | A command that the audience may want changed (another input file, another flag) | `run editable`. Use it for one or two runs at most; fixed runs are safer |
 | An interactive program, a prompt, a REPL | `terminal` (the body waits in the prompt; the presenter presses Enter). It can be off on some machines; then the block shows its body only |
+| A screenshot of the application, a UI, or a chart | An image: `![What it shows](docs/screenshots/report.png "Title")`, alone in its paragraph. Save the picture in the project; web addresses are an error |
 | A data or configuration file as data | `output file=…` (JSON or YAML as a tree or a table), or `code file=… symbol=…` to show the text |
 | Points that appear one by one | `<Step>`. A step can hold text, lists, and blocks |
 | Before and after | `<Tabs>` with two `<Tab label=…>` |
@@ -424,6 +425,24 @@ Content: optional.
 <Notes>
 Mention ticket IMP-311 here.
 </Notes>
+````
+
+### image
+
+A picture from a project file, for example a screenshot, in Markdown image syntax.
+
+`` ![alt text](path "title") ``
+
+Markdown syntax: no attributes, no fence.
+- The path is relative to the project root, like file= of a code block.
+- Types: PNG, JPEG, GIF, SVG, WebP. Over 2 MB gives a warning; over 10 MB is an error.
+- An address of another machine (http:, https:, //) is an error: save the picture in the project.
+- Alone in its paragraph, the image shows as a block with a header and full screen (f). Inside a sentence, it shows at the height of the text.
+- The header shows the title, else the alt text. An image without alt text gives a warning.
+- Write the path in the image: a reference-style image (![alt][name]) is an error.
+
+````mdx
+![The import report after the sync](docs/report.png "Import report")
 ````
 
 ### HTML tags

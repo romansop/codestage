@@ -11,7 +11,7 @@ const repo = join(import.meta.dirname, '..', '..');
 describe('registry', () => {
   it('has the elements of the specification', () => {
     expect(ELEMENTS.map((e) => e.name).sort()).toEqual(
-      ['Callout', 'Col', 'Columns', 'Notes', 'Ref', 'Step', 'Tab', 'Tabs', 'code', 'diff', 'mermaid', 'output', 'run', 'snippet', 'terminal'].sort(),
+      ['Callout', 'Col', 'Columns', 'Notes', 'Ref', 'Step', 'Tab', 'Tabs', 'code', 'diff', 'image', 'mermaid', 'output', 'run', 'snippet', 'terminal'].sort(),
     );
   });
 

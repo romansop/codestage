@@ -751,6 +751,41 @@ button {
   transform-origin: 0 0;
 }
 
+/* ---------- images (EL-IMG-4) ---------- */
+.cs-image-box {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem;
+  background: var(--bg-code);
+}
+
+.cs-image {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  height: auto;
+  object-fit: contain;
+}
+
+.cs-fullscreen .cs-panzoom .cs-image {
+  max-width: none;
+  max-height: none;
+}
+
+.cs-image-inline {
+  display: inline-block;
+  height: 1.2em;
+  width: auto;
+  vertical-align: -0.2em;
+}
+
+.cs-preview-image {
+  display: block;
+  max-width: 100%;
+  max-height: 9rem;
+  margin: 0.25rem 0;
+}
+
 /* ---------- run block (EL-RUN-*, RUN-6) ---------- */
 .cs-run-command {
   border-bottom: 1px solid var(--border);
