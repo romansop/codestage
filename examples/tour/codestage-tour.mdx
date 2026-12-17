@@ -1,0 +1,217 @@
+---
+title: Codestage — the tour
+---
+
+# Codestage
+
+Sprint demos from one Markdown file · built in phases P0 – P7
+
+- Real code from the project, by file and symbol
+- Diffs from git, diagrams, and commands that run live
+- Written by a developer, or by an AI agent with the skill
+
+<Notes>
+This demo is a Codestage file about Codestage. Every code block reads the source of this repository when the page opens. Press p for the presenter window, o for the overview, ? for all keys.
+</Notes>
+
+---
+
+# The problem
+
+<Columns widths="1:1">
+  <Col>
+
+  A sprint review needs code, diffs, and a running application.
+
+  <Step>
+
+  - Screenshots of code go stale the day after.
+  - Switching between slides, editor, and terminal loses the audience.
+  - A live command that fails in the meeting has no fallback.
+
+  </Step>
+  <Step>
+
+  <Callout type="success" title="Codestage">
+  One `.mdx` file. The server reads the code, runs the commands, and records the output for the day the network fails.
+  </Callout>
+
+  </Step>
+
+  </Col>
+  <Col>
+
+  ```mermaid title="From one file to a presentation"
+  flowchart TD
+    F[demo.mdx] --> C[codestage check]
+    C --> R[codestage rehearse]
+    R --> P[codestage demo.mdx]
+    P --> B[Browser on 127.0.0.1]
+  ```
+
+  </Col>
+</Columns>
+
+---
+
+# How it is built
+
+```mermaid title="One process, one port (D-1)"
+flowchart LR
+  File[demo.mdx] --> P[Pipeline: parse, validate, split, resolve, serialize]
+  subgraph Server [One Node.js process on 127.0.0.1]
+    P -->|DemoDocument JSON| S[Fastify: page and API]
+    W[WebSocket: runs and terminals]
+  end
+  S --> B[Browser: React renders only]
+  B <-->|block ID, never a command| W
+```
+
+<Step>
+
+- The demo file is **parsed, never executed**: no JavaScript in it.
+- A fixed run sends only its block ID. The server takes the command from its own copy of the file.
+- One element registry feeds the validation, the reference, and the agent skill.
+
+</Step>
+
+---
+
+# Code by symbol, in four file types
+
+<Tabs>
+  <Tab label="Python">
+
+  ```code file=examples/sample-app/importer/retry.py symbol=RetryPolicy.backoff mark="2 **"
+  ```
+
+  </Tab>
+  <Tab label="YAML">
+
+  ```code file=.github/workflows/ci.yml symbol=jobs.test.strategy
+  ```
+
+  </Tab>
+  <Tab label="Markdown">
+
+  ```code file=README.md symbol="Security"
+  ```
+
+  </Tab>
+  <Tab label="Any file, by lines">
+
+  ```code file=src/server/ws/terminals.ts lines=33-53 mark="flush()" title="The terminal prefill (TypeScript, by line range)"
+  ```
+
+  </Tab>
+</Tabs>
+
+The symbol follows the code when lines move. A word in a sentence can point to code too: <Ref file="src/server/ws/terminals.ts" lines="40-44" label="Prefill.input" />.
+
+---
+
+# What CI found on macOS
+
+The second CI run failed on the macOS runner: the terminal body mixed with the keys that the test typed.
+
+<Tabs>
+  <Tab label="The bug">
+
+  ```ts title="Before: a fixed delay"
+  if (spec.prefill) setTimeout(() => pty.write(spec.prefill), 150);
+  ```
+
+  ```text title="What the shell received on the slower Mac"
+  export MARK=kept-python3 -m importer ask42
+  ```
+
+  </Tab>
+  <Tab label="The fix">
+
+  ```code file=src/server/ws/terminals.ts lines=33-44 mark="flush()" title="After: wait for the prompt; earlier keys go after the body"
+  ```
+
+  </Tab>
+  <Tab label="The full diff">
+
+  ```diff range=358f553~1..358f553 file=src/server/ws/terminals.ts title="358f553"
+  ```
+
+  </Tab>
+</Tabs>
+
+---
+
+# Live: check the example demo
+
+```run id=check title="codestage check --json: a JSON object shows as a tree"
+node dist/cli.js check examples/demo.mdx --json
+```
+
+<Step>
+
+```run id=broken expect=1 title="A file with mistakes: each diagnostic has a line, a rule, and a hint"
+node dist/cli.js check examples/tour/broken.mdx
+```
+
+</Step>
+
+---
+
+# Live: rehearse
+
+```run id=rehearse title="A list of objects shows as a table"
+node dist/cli.js rehearse examples/demo.mdx --json | jq .runs
+```
+
+<Callout type="info" title="Recordings">
+Rehearse saves the output of each run. In the meeting, a run that fails offers its recording, marked "Recorded".
+</Callout>
+
+---
+
+# Live: you choose
+
+```run editable id=elements title="Change the element name and press Run"
+node dist/cli.js elements terminal
+```
+
+---
+
+# A real shell
+
+```terminal rows=12 title="Press Enter, then try another command"
+node dist/cli.js --help
+```
+
+---
+
+# Seven phases in one sprint
+
+<Columns widths="3:2">
+  <Col>
+
+  ```run id=history title="git log"
+  git log --format="%h %s" --reverse
+  ```
+
+  </Col>
+  <Col>
+
+  | Check | Result |
+  |---|---|
+  | Unit tests | 131 pass |
+  | Browser tests | 31 pass in Chromium, Firefox, and WebKit |
+  | CI | Ubuntu and macOS 26 |
+  | Agent trial | `check` and `rehearse` passed on the first run |
+
+  </Col>
+</Columns>
+
+---
+
+# Next steps
+
+- Run `npm run test:install` on the company Mac (risks R-1, R-8, R-9)
+- Write the first real sprint demo: `codestage init demos/sprint.mdx`
+- Install the skill for the agent: `codestage skill --install`
