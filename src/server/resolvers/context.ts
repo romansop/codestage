@@ -30,7 +30,6 @@ export interface ResolveContext {
   locked: boolean;
   /** Absolute paths of files that the document depends on (A-16). */
   watch: Set<string>;
-  watchGit: boolean;
   runs: Map<string, RunSpec>;
   terminals: Map<string, TermSpec>;
   lookupRecording(key: string): RecordingInfo | null;
@@ -49,7 +48,7 @@ function inside(root: string, abs: string): boolean {
 }
 
 /** A `file` path must stay inside the project root, also through symbolic links (FMT-10, SEC-6). */
-export function checkProjectFile(root: string, path: string): PathCheck {
+export function checkProjectFile(root: string, path: string, opts: { mustExist?: boolean } = {}): PathCheck {
   if (isAbsolute(path)) {
     return { ok: false, message: `The path "${path}" is absolute`, hint: 'Write the path relative to the project root.' };
   }
@@ -62,6 +61,8 @@ export function checkProjectFile(root: string, path: string): PathCheck {
     };
   }
   if (!existsSync(abs)) {
+    // A diff can name a file that the working tree does not have any more.
+    if (opts.mustExist === false) return { ok: true, abs, rel: relative(root, abs) };
     return {
       ok: false,
       message: `File not found: ${path}`,

@@ -27,7 +27,6 @@ export interface BuildResult {
   parsed: boolean;
   fm: FrontMatter;
   watch: Set<string>;
-  watchGit: boolean;
   runs: Map<string, RunSpec>;
   terminals: Map<string, TermSpec>;
 }
@@ -77,7 +76,6 @@ export async function buildDocument(file: string, opts: BuildOptions = {}): Prom
     editor: opts.editor ?? 'vscode',
     locked: !!opts.locked,
     watch,
-    watchGit: false,
     runs,
     terminals,
     lookupRecording: opts.lookupRecording ?? (() => null),
@@ -122,7 +120,7 @@ export async function buildDocument(file: string, opts: BuildOptions = {}): Prom
     diagnostics,
     stale: false,
   };
-  return { doc, parsed: true, fm, watch, watchGit: ctx.watchGit, runs, terminals };
+  return { doc, parsed: true, fm, watch, runs, terminals };
 }
 
 function capabilities(opts: BuildOptions, fm: FrontMatter): Capabilities {
@@ -154,7 +152,6 @@ function emptyResult(abs: string, diagnostics: Diagnostic[], opts: BuildOptions,
     parsed: false,
     fm,
     watch,
-    watchGit: false,
     runs: new Map(),
     terminals: new Map(),
   };

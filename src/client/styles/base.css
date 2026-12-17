@@ -179,19 +179,20 @@ button {
   font-size: 0.88em;
 }
 
-.cs-slide table {
+/* Markdown tables only: the viewers inside block frames style their own tables. */
+.cs-slide table:not(.cs-frame *) {
   border-collapse: collapse;
   margin: 0.8rem 0;
 }
 
-.cs-slide th,
-.cs-slide td {
+.cs-slide th:not(.cs-frame *),
+.cs-slide td:not(.cs-frame *) {
   border: 1px solid var(--border);
   padding: 0.35rem 0.7rem;
   text-align: left;
 }
 
-.cs-slide th {
+.cs-slide th:not(.cs-frame *) {
   background: var(--bg-soft);
 }
 
@@ -449,11 +450,13 @@ button {
   white-space: pre;
 }
 
-.cs-code span[style] {
+.cs-code span[style],
+.cs-diff-code span[style] {
   color: var(--l);
 }
 
-:root[data-theme='dark'] .cs-code span[style] {
+:root[data-theme='dark'] .cs-code span[style],
+:root[data-theme='dark'] .cs-diff-code span[style] {
   color: var(--d);
 }
 
@@ -1200,4 +1203,146 @@ button {
   border-radius: 8px;
   box-shadow: var(--shadow);
   z-index: 30;
+}
+
+/* ---------- diff viewer (EL-DIFF-3, EL-DIFF-4) ---------- */
+.cs-diff-list {
+  padding: 0.4em 0.75em;
+  font-size: 0.85em;
+  border-bottom: 1px solid var(--border);
+}
+.cs-diff-list ul {
+  list-style: none;
+  margin: 0.25em 0 0;
+  padding: 0;
+  columns: 2;
+}
+.cs-diff-list li {
+  display: flex;
+  gap: 0.6em;
+  break-inside: avoid;
+}
+.cs-link-btn {
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.cs-link-btn:hover {
+  text-decoration: underline;
+}
+.cs-diff-counts {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.cs-add-n {
+  color: var(--ok);
+}
+.cs-del-n {
+  color: var(--err);
+}
+.cs-diff-file + .cs-diff-file {
+  border-top: 1px solid var(--border);
+}
+.cs-diff-file-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.3em 0.6em;
+  font-size: 0.85em;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.cs-diff-path {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.cs-diff-status {
+  font-size: 0.8em;
+  padding: 0 0.5em;
+  border-radius: 1em;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.cs-editor-link {
+  margin-left: auto;
+  text-decoration: none;
+}
+.cs-diff-scroll {
+  overflow: auto;
+  max-height: 28em;
+}
+.cs-fullscreen .cs-diff-scroll {
+  max-height: none;
+}
+.cs-diff-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.5;
+}
+.cs-diff-split {
+  table-layout: fixed;
+}
+.cs-diff-table col.cs-col-ln {
+  width: 3.5em;
+}
+.cs-diff-table col.cs-col-sign {
+  width: 1.5em;
+}
+.cs-diff-table td {
+  padding: 0 0.5em;
+  vertical-align: top;
+}
+.cs-dln {
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+  white-space: nowrap;
+}
+.cs-diff-sign {
+  width: 1em;
+  user-select: none;
+  color: var(--muted);
+}
+.cs-diff-code {
+  white-space: pre;
+}
+.cs-diff-split .cs-diff-code {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+tr.cs-diff-add td,
+td.cs-diff-add {
+  background: var(--add-bg);
+}
+tr.cs-diff-add td.cs-dln,
+td.cs-dln.cs-diff-add {
+  background: var(--add-strong);
+}
+tr.cs-diff-del td,
+td.cs-diff-del {
+  background: var(--del-bg);
+}
+tr.cs-diff-del td.cs-dln,
+td.cs-dln.cs-diff-del {
+  background: var(--del-strong);
+}
+td.cs-diff-empty {
+  background: var(--bg-soft);
+}
+tr.cs-diff-hunk td {
+  color: var(--muted);
+  background: var(--accent-soft);
+  padding: 0.15em 0.75em;
+  font-size: 0.95em;
 }

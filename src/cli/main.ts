@@ -12,6 +12,11 @@ function parsePort(value: string): number {
   return n;
 }
 
+function parseEditor(value: string): string {
+  if (['vscode', 'cursor', 'idea'].includes(value) || value.includes('{file}')) return value;
+  throw new InvalidArgumentError('must be vscode, cursor, idea, or a URL template with {file} and {line}, for example "subl://open?url=file://{file}&line={line}"');
+}
+
 function notYet(name: string): never {
   process.stderr.write(`codestage ${name}: not implemented yet\n`);
   process.exit(2);
@@ -33,7 +38,7 @@ export function buildProgram(): Command {
     .addOption(new Option('--port <n>', 'Port; the next free port is used when it is in use').default(4400).argParser(parsePort))
     .option('--no-open', 'Do not open the browser')
     .option('--locked', 'Turn off editable commands and terminals')
-    .option('--editor <name>', 'Editor for "open in editor": vscode, cursor, idea, or a URL template with {file} and {line}', 'vscode')
+    .option('--editor <name>', 'Editor for "open in editor": vscode, cursor, idea, or a URL template with {file} and {line}', parseEditor, 'vscode')
     .addOption(new Option('--dev', 'Development mode: Vite middleware with hot reload').hideHelp())
     .action(presentCommand);
 

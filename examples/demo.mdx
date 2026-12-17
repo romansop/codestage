@@ -92,6 +92,43 @@ The `--force` flag is gone. Use `--dry-run` first.
 
 ---
 
+# What changed
+
+```diff title="Retry with a cap" view=split
+diff --git a/importer/retry.py b/importer/retry.py
+--- a/importer/retry.py
++++ b/importer/retry.py
+@@ -19,13 +19,15 @@ class RetryPolicy:
+     """How often and how long to wait between attempts."""
+
+     max_tries: int = 4
+     base: float = 0.5
+     jitter: float = 0.1
++    # The cap keeps the longest wait short.
++    cap: float = 8.0
+
+     @staticmethod
+-    def backoff(attempt: int, base: float = 0.5) -> float:
+-        """Delay before the next attempt: base * 2 ** attempt."""
+-        return base * 2 ** attempt
++    def backoff(attempt: int, base: float = 0.5, cap: float = 8.0) -> float:
++        """Delay before the next attempt: base * 2 ** attempt, at most the cap."""
++        return min(cap, base * 2 ** attempt)
+
+     def delays(self) -> list[float]:
+         return [self.backoff(n, self.base) for n in range(self.max_tries - 1)]
+diff --git a/config/importer.yaml b/config/importer.yaml
+--- a/config/importer.yaml
++++ b/config/importer.yaml
+@@ -10,3 +10,4 @@ retry:
+     - 0.5
+     - 1.0
+     - 2.0
++  cap: 8.0
+```
+
+---
+
 # Live: the importer
 
 <Columns widths="1:1">

@@ -204,7 +204,7 @@ for attempt in range(max_tries):
 | `view` | `unified` (default) or `split` |
 | `context` | Number of unchanged lines around each change. Default `3` |
 
-- <a id="el-diff-1"></a>**EL-DIFF-1** With `range` and an empty body, Codestage reads the diff from the git repository of the project root.
+- <a id="el-diff-1"></a>**EL-DIFF-1** With `range` and an empty body, Codestage reads the diff from the git repository of the project root. The diff contains only the files inside the project root, and its paths are relative to the root, as all other paths of the demo file are.
 - <a id="el-diff-2"></a>**EL-DIFF-2** With a body and no `range`, the body is a literal unified diff. Codestage shows it with the same viewer.
 - <a id="el-diff-3"></a>**EL-DIFF-3** The viewer shows added and deleted lines in colour, with line numbers of both versions and syntax highlighting. It supports a unified view and a split view.
 - <a id="el-diff-4"></a>**EL-DIFF-4** A diff with more than one file shows a file list with the count of added and deleted lines. Each file can collapse. An invalid range, or a range with no changes, is an error in `check`.
@@ -421,7 +421,7 @@ Design: [A-4], [A-18]. Plan: [P0], [P1], [P2], [P3], [P4], [P7].
 
 - <a id="cli-1"></a>**CLI-1** `codestage <file>` starts present mode: it starts the server, prints the URL, and opens the browser. `codestage present <file>` is the same command.
 - <a id="cli-2"></a>**CLI-2** `--port <n>` sets the port. The default is `4400`. If the port is in use, Codestage uses the next free port and prints it. `--no-open` does not open the browser.
-- <a id="cli-3"></a>**CLI-3** `--locked` turns off editable commands and terminals ([SEC-5]). `--editor <name>` sets the editor for "open in editor": `vscode` (default), `cursor`, `idea`, or a URL template.
+- <a id="cli-3"></a>**CLI-3** `--locked` turns off editable commands and terminals ([SEC-5]). `--editor <name>` sets the editor for "open in editor": `vscode` (default), `cursor`, `idea`, or a URL template with the placeholders `{file}` (absolute path) and `{line}`. Another value is an error.
 - <a id="cli-4"></a>**CLI-4** `codestage check <file>` validates the demo file and all its references without running a command. It prints one line per diagnostic: `file:line:column`, severity, message, and a hint for the fix. `--json` prints the diagnostics as JSON. The exit code is `1` when there is at least one error.
 - <a id="cli-5"></a>**CLI-5** `codestage rehearse <file>` works as [REH-7] specifies. `--only <id>` runs one block. `--no-setup` skips the setup commands. `--json` prints the report as JSON.
 - <a id="cli-6"></a>**CLI-6** `codestage elements` prints the reference of all elements: syntax, attributes, and one example each. `codestage elements <name>` prints one element. `--json` prints the reference as JSON.

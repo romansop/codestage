@@ -9,9 +9,9 @@ const sampleApp = join(repoRoot, 'examples', 'sample-app');
 
 function tempDemo(): string {
   const dir = mkdtempSync(join(tmpdir(), 'cs-e2e-'));
-  // The static slides only: the live slides of P2 follow '# Live'.
+  // The static slides of P1 only: the later slides start with '# What changed'.
   const full = readFileSync(join(repoRoot, 'examples', 'demo.mdx'), 'utf8').replace('root: sample-app', `root: ${sampleApp}`);
-  const text = full.slice(0, full.indexOf('\n---\n\n# Live')) + '\n';
+  const text = full.slice(0, full.indexOf('\n---\n\n# What changed')) + '\n';
   const file = join(dir, 'demo.mdx');
   writeFileSync(file, text);
   return file;

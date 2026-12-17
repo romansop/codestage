@@ -224,7 +224,7 @@ flowchart TD
 | `slide-break` | A heading whose source ends with a `---` line: a slide break without an empty line before it ([FMT-4]) |
 | `esm-text` | Warning: a paragraph that starts with `import` or `export` ([FMT-9]) |
 
-The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `file` (path outside the root, missing, or not readable), `range` (lines outside the file), `symbol-not-found`, `symbol-file-type`, `symbol-duplicate` (warning), `too-long` (warning), `highlight-range` (warning), `mark-not-found` (warning), `unknown-language` (warning), `mermaid-syntax`, `cwd`, `diff-git`, `output-file`. Each diagnostic has a hint ([AGT-3]); a fixture test verifies it.
+The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `file` (path outside the root, missing, or not readable), `range` (lines outside the file), `symbol-not-found`, `symbol-file-type`, `symbol-duplicate` (warning), `too-long` (warning), `highlight-range` (warning), `mark-not-found` (warning), `unknown-language` (warning), `mermaid-syntax`, `cwd`, `diff-git`, `diff-body`, `output-file`. Each diagnostic has a hint ([AGT-3]); a fixture test verifies it.
 
 **3 Split.** The splitter cuts the tree at each top-level thematic break. For each slide it finds the title ([FMT-5]), numbers the `Step` components, moves `Notes` content into a separate tree, and gives each block its ID ([FMT-11]).
 
@@ -234,7 +234,7 @@ The parser adds the rule `syntax`. The resolvers of step 4 add these rules: `fil
 |---|---|---|
 | snippet | Highlight with Shiki | Unknown language ([EL-SNIP-1]) |
 | `code` | Check the path ([FMT-10]); read the file; find the range by `lines` or `symbol`; highlight; compute emphasised lines | File not found; range outside file; symbol not found; more than 40 lines ([EL-CODE-2], [EL-CODE-3], [EL-CODE-6]) |
-| `diff` | Run `git diff` with an argument list, never through a shell; parse; highlight | Not a git repository; invalid range; no changes ([EL-DIFF-4]) |
+| `diff` | Check that the root is in a repository; run `git diff --no-ext-diff --no-textconv --relative -U<context> --end-of-options <range> -- <files>` with an argument list, never through a shell; parse; highlight the old side and the new side of each hunk as one text each | Not a git repository; invalid range; no changes ([EL-DIFF-4]); a body that is not a unified diff |
 | `mermaid` | Pass the source. Parse it with `mermaid.parse` for diagnostics only | Syntax error ([EL-MMD-2]) |
 | `run` | Compute working directory, time limit, and recording key; look up the recording | Working directory not found |
 | `terminal` | Compute working directory and shell | Working directory not found |
@@ -500,7 +500,7 @@ Masking happens before the data leaves the runner. The browser and the recording
 <a id="a-16"></a>
 ## A-16 Live reload
 
-`chokidar` watches: the demo file; each file that a `code`, `output`, or `Ref` element refers to; the `envFile`; and `.git/HEAD` when the demo has a `diff` block.
+`chokidar` watches: the demo file; each file that a `code`, `output`, or `Ref` element refers to; the `envFile`; and, when the demo has a `diff` block with `range`, the files `HEAD` and `logs/HEAD` of the git folder. Git appends to `logs/HEAD` at each commit, checkout, and reset, so a new commit on the current branch also gives a reload. The resolver asks git for the folder (`git rev-parse --absolute-git-dir`), so a project root in a subfolder of the repository works.
 
 On a change, the server waits 100 ms for further changes, runs the pipeline again, increases `revision`, and sends `doc.changed`. The browser fetches the document and replaces it. Blocks keep their state by block ID ([UI-12]).
 

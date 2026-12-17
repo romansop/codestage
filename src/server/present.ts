@@ -101,9 +101,7 @@ export class PresentSession {
   }
 
   private watchList(): string[] {
-    const list = [...this.current.watch];
-    if (this.current.watchGit) list.push(resolve(this.current.doc.root, '.git', 'HEAD'));
-    return list;
+    return [...this.current.watch];
   }
 
   /** Builds again and tells the browsers. Changes during a build give one more build. */
