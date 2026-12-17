@@ -39,4 +39,7 @@ elif [ "$rc" -ne 0 ]; then
   exit 1
 fi
 
+echo "== terminal (optional, node-pty)"
+node -e "import('node-pty').then(() => console.log('terminal: available'), (e) => console.log('terminal: not available: ' + String(e.message).split('\\n')[0]))"
+
 echo "PASS: installation from a fresh clone works"
