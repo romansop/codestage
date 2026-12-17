@@ -222,7 +222,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | Linux x64, Node.js 24.4 (development machine) | `node-pty` 1.1.0 has no prebuilt binary for Linux. Its install script falls back to `node-gyp rebuild`, which needs `g++`, `make`, and Python. After the build, a `terminal` block runs `python3 -m importer ask`; the browser test passes | 2026-12-17 |
 | Package contents, checked on Linux | `node-pty` 1.1.0 ships prebuilt binaries in `prebuilds/darwin-arm64` and `prebuilds/darwin-x64`: `pty.node` (a Mach-O bundle) and `spawn-helper` (a Mach-O executable). So `npm install` on macOS needs no compiler ([NFR-5]). The package stores `spawn-helper` without the execute bit; `loadPty` sets it before the first load. npm unpacks the binaries itself, so macOS gives them no quarantine attribute. A company policy tool (for example an allow list of binaries) can still block them: only the Mac test answers this | 2026-12-17 |
 | GitHub CI, macOS 26 on Apple Silicon (`macos-latest`), Node.js 22 | `npm ci` installs the prebuilt `node-pty` binary; no compiler runs (the log has no `node-gyp` step). The fresh-clone test prints "terminal: available". All unit tests and all 31 Chromium browser tests pass, including the terminal tests. Runs 50126814294 and 50131454662 of https://github.com/romansop/codestage. A run between them showed a race in the terminal prefill on the slower runner; [A-11] describes the fix | 2026-12-17 |
-| Company Mac | Not done yet. Steps: `git clone`, `npm install`, `npm link`, then `codestage examples/demo.mdx` and open the last slide. Record here: does the terminal start, or which message does the block show? | — |
+| Company Mac | Deferred to the owner of the Mac (decision of 2026-12-17). Steps: `git clone https://github.com/romansop/codestage.git`, `cd codestage`, `npm install`, `npm link`, `npm run test:install`; then `codestage examples/demo.mdx` and open the last slide. Record here: does the terminal start, or which message does the block show? | Deferred |
 
 ---
 
@@ -280,7 +280,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P7-T2 | `codestage init` and `codestage skill` work; `tests/integration/init.test.ts` tests them. The template passes `check` in an empty folder |
 | P7-T3 | Second agent trial: a new agent session with only the skill wrote a demo of 7 slides and 11 blocks for a git copy of the sample app. `check` passed on the first run, `rehearse` passed 4 of 4 runs on the first run. The acceptance test of [AGT-4] passes. The agent listed its guesses (diff range, `expect` for unexpected failures, the Python program name, the project root, `<Step>` with blocks, slide size); the skill now answers each |
 | P7-T4 | `.github/workflows/ci.yml` runs type check, lint, document check, unit tests, browser tests, and the installation test on Ubuntu and macOS. The first run (50126814294, https://github.com/romansop/codestage) passed on both. It showed one defect: a clean installation with npm 10 rewrites `package-lock.json`, so `--version` printed `-dirty` and `npm run update` could fail. Both are fixed ([A-18]). The second run showed a race on macOS: the terminal prefill, written after a fixed 150 ms, mixed with typed input. The server now waits for the prompt and orders the input ([A-11]). Run 50131454662 (commit `358f553`) passes all steps on Ubuntu and on macOS. The exit criterion "All tests pass on Linux and macOS" is met on the CI machines. `npm run test:e2e:all` passes 90 of 90 tests in Chromium, Firefox, and WebKit on Linux |
-| P7-T5 | Linux: `npm run test:install` clones, installs, runs `check`, then `init`, `check`, and present mode in an empty folder. `tests/e2e/p7-offline.spec.ts` shows that the page makes no request to another machine ([NFR-8]). macOS (GitHub CI, Apple Silicon): the same installation test passes; no administrator rights and no compiler. On the macOS runner, the first slide of 30 shows after 759 ms. Company Mac: not done yet (see the steps of P5-T5) |
+| P7-T5 | Linux: `npm run test:install` clones, installs, runs `check`, then `init`, `check`, and present mode in an empty folder. `tests/e2e/p7-offline.spec.ts` shows that the page makes no request to another machine ([NFR-8]). macOS (GitHub CI, Apple Silicon): the same installation test passes; no administrator rights and no compiler. On the macOS runner, the first slide of 30 shows after 759 ms. Company Mac: deferred to the owner of the Mac (see the steps of P5-T5) |
 | P7-T6 | `npm run update` runs `git pull --ff-only` and `npm install`. The README describes installation and update |
 | P7-T7 | `README.md`: installation, a first demo, the agent skill, the shortcuts, the security notes |
 
@@ -367,9 +367,9 @@ Each open decision has a default. Work continues with the default until you deci
 
 | ID | Decision | Default | Needed before |
 |---|---|---|---|
-| Q-1 | Does `node-pty` run on the company Mac? ([R-1]) | Assume yes. The terminal is optional in all cases | [P5] |
+| Q-1 | Does `node-pty` run on the company Mac? ([R-1]) | Assume yes. The terminal is optional in all cases. On a standard Mac (GitHub CI) it runs. The test on the company Mac is deferred | [P5] |
 | Q-4 | Are recordings committed to git or ignored? ([R-7]) | Ignored | [P3] |
-| Q-6 | Do `npm install` and the build run on the company Mac? ([R-8], [R-9]) | Assume yes. P0-T10 tests it | End of [P0] |
+| Q-6 | Do `npm install` and the build run on the company Mac? ([R-8], [R-9]) | Assume yes. They run on a standard Mac with no administrator rights (GitHub CI). The test on the company Mac is deferred; see P5-T5 | End of [P0] |
 
 Test for Q-1, on the Mac:
 
