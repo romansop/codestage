@@ -59,17 +59,17 @@ The same pipeline serves the three commands `present`, `check`, and `rehearse`. 
 | ID | Decision | Reason |
 |---|---|---|
 | <a id="d-1"></a>**D-1** | One Node.js process serves the page, the API, and the WebSocket on one port | [NFR-1], [NFR-2]. One command to start; nothing to configure |
-| <a id="d-2"></a>**D-2** | Fastify is the server. The frontend is a React application that Vite builds to static files at publish time | A user never runs a build. Next.js gives no benefit here: its routes do not support WebSockets, and demo files live outside the application |
+| <a id="d-2"></a>**D-2** | Fastify is the server. The frontend is a React application that Vite builds to static files during installation | The build runs once, inside `npm install`. At run time the server only serves files. Next.js gives no benefit here: its routes do not support WebSockets, and demo files live outside the application |
 | <a id="d-3"></a>**D-3** | The server resolves all content. The browser receives a complete document model and only renders it | The same pipeline serves `check` and `rehearse` without a browser ([CLI-4], [CLI-5]). The browser never reads files ([SEC-6]) |
 | <a id="d-4"></a>**D-4** | The demo file is parsed as Markdown plus JSX tags. It is never compiled to JavaScript and never executed | [FMT-9]. Braces in text are safe. Each error has a line number. There is no code injection path through the file format |
 | <a id="d-5"></a>**D-5** | One element registry defines each element: its attributes, description, and example | [AGT-2]. Validation, the `elements` command, and the skill cannot drift apart |
 | <a id="d-6"></a>**D-6** | A `run` uses pipes, not a pseudo-terminal | [RUN-5]. Standard output stays separate from standard error, so JSON detection is reliable ([OUT-2]) |
 | <a id="d-7"></a>**D-7** | A `terminal` uses `node-pty`. It is an optional dependency, and it is loaded only when the first terminal opens | [NFR-5], [NFR-10]. A machine where the library does not load loses only the terminal block |
 | <a id="d-8"></a>**D-8** | Syntax highlighting runs on the server (Shiki). Diagrams render in the browser (Mermaid) | Highlighted code arrives ready to show; the browser bundle stays small. Mermaid needs a browser to draw |
-| <a id="d-9"></a>**D-9** | Symbol lookup uses tree-sitter compiled to WebAssembly | [EL-CODE-3]. No native code and no dependency on the installed Python version. Other languages need only another grammar file ([LAT-10]) |
+| <a id="d-9"></a>**D-9** | Symbol lookup uses one parser per file type, each without native code: tree-sitter compiled to WebAssembly for Python, the `yaml` library for YAML and JSON, and the Markdown parser of the pipeline for Markdown | [EL-CODE-3]. Each parser gives exact line positions. Two of the three are dependencies in any case. Python lookup does not depend on the installed Python version. Other programming languages need only another tree-sitter grammar file ([LAT-10]) |
 | <a id="d-10"></a>**D-10** | Recordings are JSON files next to the demo file | [REH-3]. Easy to inspect, to delete, and to ignore in git |
 | <a id="d-11"></a>**D-11** | The server binds to loopback only, and it requires a session cookie and a matching origin | [SEC-1], [SEC-2], [SEC-3]. A local server that runs shell commands must refuse other web pages |
-| <a id="d-12"></a>**D-12** | The package is one npm package with a `bin` entry. The built frontend is inside the package | [NFR-2]. `npx codestage` works with no further step |
+| <a id="d-12"></a>**D-12** | Codestage is one npm package with a `bin` entry. It is installed from a git clone. The `prepare` script builds it during `npm install` | [NFR-12]. No registry account and no publish step. A later move to an npm registry needs no code change ([LAT-16]) |
 
 ---
 
@@ -91,13 +91,13 @@ Versions are the current releases on 2026-12-17. [P0] pins them in `package.json
 | | open | 11.0 | Opens the browser |
 | Parsing | unified, remark-parse | 11.0 | Markdown parser |
 | | remark-gfm | 4.0 | GitHub Markdown extensions ([FMT-2]) |
-| | remark-frontmatter, yaml | 5.0, 2.9 | Front matter ([FMT-3]) |
+| | remark-frontmatter, yaml | 5.0, 2.9 | Front matter ([FMT-3]); key lookup in YAML and JSON files ([EL-CODE-8]) |
 | | micromark-extension-mdx-jsx, mdast-util-mdx-jsx | 3.0, 3.2 | JSX tags ([FMT-8]) |
 | | micromark-extension-mdx-md | 2.0 | Turns off raw HTML and indented code |
 | | remark-rehype | 11.1 | Markdown tree to HTML tree |
 | | zod | 4.6 | Attribute schemas in the registry |
 | Code | shiki | 4.6 | Syntax highlighting |
-| | web-tree-sitter, tree-sitter-python | 0.27, 0.25 | Symbol lookup |
+| | web-tree-sitter, tree-sitter-python | 0.27, 0.25 | Symbol lookup in Python files ([EL-CODE-7]) |
 | | parse-diff | 0.14 | Parses `git diff` output |
 | Execution | node-pty (optional) | 1.1 | Pseudo-terminal for `terminal` |
 | | dotenv | 18.0 | Reads `envFile` |
@@ -133,7 +133,7 @@ codestage/
 │  ├─ server/
 │  │  ├─ pipeline/          parse, validate, slides, resolve, serialize (A-6)
 │  │  ├─ resolvers/         One file per block type: code, diff, snippet, output …
-│  │  ├─ symbols/           tree-sitter lookup
+│  │  ├─ symbols/           Symbol lookup: Python, YAML and JSON, Markdown
 │  │  ├─ http/              Fastify app, routes, auth (A-8, A-17)
 │  │  ├─ ws/                WebSocket handler (A-9)
 │  │  ├─ runner/            Command runner, environment, masking (A-10, A-14)
@@ -151,7 +151,7 @@ codestage/
 ├─ skill/                   SKILL.md for agents
 ├─ templates/               Template for `codestage init`
 ├─ examples/
-│  ├─ sample-app/           Small Python command-line app for tests and demos
+│  ├─ sample-app/           Small Python command-line app with YAML, JSON, and Markdown files
 │  └─ demo.mdx              Demo that uses each element
 └─ tests/
    ├─ fixtures/             Demo files, valid and invalid
@@ -237,10 +237,20 @@ flowchart TD
 | `mermaid` | Pass the source. Parse it with `mermaid.parse` for diagnostics only | Syntax error ([EL-MMD-2]) |
 | `run` | Compute working directory, time limit, and recording key; look up the recording | Working directory not found |
 | `terminal` | Compute working directory and shell | Working directory not found |
-| `output` | Read the file, or take the body | File not found |
+| `output` | Read the file, or take the body. Convert a YAML file to JSON text ([EL-OUT-3]) | File not found; invalid YAML |
 | `Ref` | As `code`, for the referenced range | As `code` ([EL-REF-1]) |
 
-Symbol lookup: the resolver parses the file with tree-sitter and walks the path of names (`RetryPolicy` → `backoff`) through `class_definition` and `function_definition` nodes. A `decorated_definition` node gives the start line, so decorators are included ([EL-CODE-3]). When the name is not found, the resolver collects all definition names of the file and puts the closest ones in the hint.
+Highlighting: Shiki loads the grammars for Python, YAML, JSON, Markdown, shell, and diff when the server starts. It loads each other grammar on first use ([EL-SNIP-2]).
+
+Symbol lookup ([EL-CODE-3], [D-9]): the file extension selects one of three lookup functions. Each returns a start line and an end line, or the list of names that exist.
+
+| File type | Parser | Method |
+|---|---|---|
+| Python (`.py`) | tree-sitter | Walk the path of names (`RetryPolicy` → `backoff`) through `class_definition` and `function_definition` nodes. A `decorated_definition` node gives the start line, so decorators are included ([EL-CODE-7]) |
+| YAML and JSON (`.yaml`, `.yml`, `.json`) | `yaml` library, `parseDocument` with a line counter | Walk the key path through maps and lists. The range is from the key to the end of its value ([EL-CODE-8]). JSON files use the same parser, because YAML syntax contains JSON syntax |
+| Markdown (`.md`) | The Markdown parser of step 1 | Find the heading by its text. The range ends before the next heading of the same or a higher level ([EL-CODE-9]) |
+
+When the name is not found, the resolver puts the closest existing names in the hint.
 
 **5 Serialize.** Markdown content becomes an HTML tree (hast) with `remark-rehype`. Each block becomes a placeholder node `<cs-block id="…">`. Each component becomes a node `<cs-columns>`, `<cs-tab>`, and so on, with literal properties. The block data goes into a separate map. The result is the `DemoDocument` of [A-7].
 
@@ -515,8 +525,11 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 ## A-18 Build, packaging, and development
 
 - **Build.** `vite build` writes the browser application to `dist/client`. `tsup` writes the server and the CLI to `dist/`. The dependencies stay external; npm installs them.
-- **Package ([D-12]).** `files`: `dist`, `skill`, `templates`. `bin`: `codestage` → `dist/cli.js`. `engines.node`: `>=22`. `node-pty` is in `optionalDependencies`, so a failed install of it does not fail the install of Codestage ([NFR-10]).
-- **Platforms ([NFR-4], [NFR-5]).** macOS: `node-pty` installs its ready-made binary; no compiler. Linux: `node-pty` compiles from source; it needs a C++ compiler and Python.
+- **Installation ([D-12], [NFR-12]).** `git clone`, `npm install`, `npm link`. The `prepare` script of `package.json` runs the build during `npm install`. `npm link` puts the `codestage` command on the `PATH`. If the npm folder for global commands needs administrator rights, a shell alias for `node <clone>/dist/cli.js` does the same job ([NFR-5]).
+- **Update.** `git pull`, then `npm install`. The script `npm run update` does both.
+- **Version ([CLI-9]).** The build writes the git commit into `dist`. `--version` prints the version of `package.json` and that commit.
+- **Package fields.** `bin`: `codestage` → `dist/cli.js`. `engines.node`: `>=22`. `node-pty` is in `optionalDependencies`, so a failed install of it does not fail the install of Codestage ([NFR-10]).
+- **Platforms ([NFR-4], [NFR-5]).** macOS: `node-pty` installs its ready-made binary; no compiler. Linux: `node-pty` compiles from source; it needs a C++ compiler and Python. The build tools install their own ready-made binaries on both platforms; see [R-9].
 - **Development.** `npm run dev` starts the server with `tsx`. The server creates a Vite server in middleware mode and mounts it with `@fastify/middie`. Page, API, WebSocket, and hot reload use one port. See [R-3].
 
 ---
@@ -531,9 +544,9 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 | Integration | Vitest | Server routes with `fastify.inject`; authentication; the runner with the sample app (output order, stop, time limit, size limit); `check` and `rehearse` as child processes |
 | Browser | Playwright | Present the example demo: navigation, steps, run and stop, output views, recording fallback, terminal, reload on file change, presenter window |
 | Consistency | Vitest | Registry against skill ([AGT-2]); registry against renderer map |
-| Package | Script | `npm pack`, install the archive in an empty folder, run `codestage --version` and `codestage check` on the example |
+| Installation | Script | Clone the repository into an empty folder, run `npm install`, then run `codestage --version` and `codestage check` on the example |
 
-`examples/sample-app` is a small Python command-line program. It has commands that print JSON, print JSON Lines, write to both streams, run slowly, fail with a set exit code, and ask for input.
+`examples/sample-app` is a small Python command-line program. It has commands that print JSON, print JSON Lines, write to both streams, run slowly, fail with a set exit code, and ask for input. It also has a YAML configuration file, a JSON file, and a README, for the `symbol` tests.
 
 ---
 
@@ -549,7 +562,8 @@ Outside the scope: a hostile demo file. A demo file can run any command by desig
 | <a id="r-5"></a>**R-5** | A very large diff or output makes the page slow | Slow slide | Size limits ([RUN-9]); virtual lists; a diff with many files starts collapsed |
 | <a id="r-6"></a>**R-6** | The toolchain has new major versions (TypeScript 7, Vite 8) that some tools may not yet support | Build problems | [P0] builds and packs the empty project first. Fallback: pin the previous major version |
 | <a id="r-7"></a>**R-7** | A recording contains data that must not go to git | Data leak through a commit | `codestage init` adds `.codestage/` to `.gitignore`. Masking runs before the write ([REH-4]) |
-| <a id="r-8"></a>**R-8** | The company network blocks the public npm registry | `npx codestage` fails on the Mac | Open decision in the plan: public npm, a private registry, or install from a git clone |
+| <a id="r-8"></a>**R-8** | `npm install` in the clone downloads the dependencies from an npm registry. The company network can block the public registry | Installation fails on the Mac | Use the registry mirror of the company. [P0] tests a fresh installation on the Mac early |
+| <a id="r-9"></a>**R-9** | The build runs on the Mac during installation. The build tools (Vite, tsup, TypeScript 7) contain native programs with no publisher signature, as `node-pty` does ([R-1]) | Installation fails on the Mac | [P0] tests a fresh installation on the Mac early. Fallback: a `release` branch that contains the built `dist` folder. The Mac then installs only the run-time dependencies, which are JavaScript and WebAssembly, except `node-pty` |
 
 Design notes for later items:
 
@@ -569,6 +583,8 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 | Parser with `micromark-extension-mdx-jsx` and `micromark-extension-mdx-md`, without the MDX expression extension | Braces in text stay text. `a < b` is text. Fenced blocks inside tags parse as code blocks, with or without indentation. An attribute `line={51}` exposes a syntax tree of type `Literal`; `line={foo()}` exposes `CallExpression`, so the validator can reject it. `x<3` and `List<int>` give errors with a line number | [D-4], [R-2] |
 | `mermaid.parse()` (version 13.0) in Node.js without a browser | Valid flowchart and sequence diagrams pass. A syntax error gives a message with line and column | [EL-MMD-2], [D-8] |
 | `web-tree-sitter` 0.27 with the grammar file from the `tree-sitter-python` package | Finds classes, methods, and functions by dotted name. Includes decorators. Parses `match` statements and generic functions (Python 3.12 syntax) | [D-9] |
+| `yaml` 2.9, `parseDocument` with a line counter | Finds a key path and its line range in YAML and in JSON, also in JSON that is indented with tabs. List items work by number. A missing key gives the list of the keys that exist | [EL-CODE-8], [D-9] |
+| `remark-parse` on a Markdown file | Finds a heading by its text and the end of its section. A `#` line inside a code block is not taken as a heading | [EL-CODE-9], [D-9] |
 | `node-pty` 1.1.0 on Linux | Compiles from source and runs a shell | [D-7] |
 | `node-pty` 1.1.0 package content | Ready-made binaries for macOS (Apple Silicon: signature with no publisher; Intel: no signature) and Windows. None for Linux. `spawn-helper` has no execute permission | [A-11], [R-1] |
 
@@ -589,6 +605,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [CLI-4]: SPECIFICATION.md#cli-4
 [CLI-5]: SPECIFICATION.md#cli-5
 [CLI-6]: SPECIFICATION.md#cli-6
+[CLI-9]: SPECIFICATION.md#cli-9
 [D-3]: #d-3
 [D-4]: #d-4
 [D-5]: #d-5
@@ -600,13 +617,18 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [EL-CODE-2]: SPECIFICATION.md#el-code-2
 [EL-CODE-3]: SPECIFICATION.md#el-code-3
 [EL-CODE-6]: SPECIFICATION.md#el-code-6
+[EL-CODE-7]: SPECIFICATION.md#el-code-7
+[EL-CODE-8]: SPECIFICATION.md#el-code-8
+[EL-CODE-9]: SPECIFICATION.md#el-code-9
 [EL-COL-1]: SPECIFICATION.md#el-col-1
 [EL-DIFF-1]: SPECIFICATION.md#el-diff-1
 [EL-DIFF-4]: SPECIFICATION.md#el-diff-4
 [EL-MMD-2]: SPECIFICATION.md#el-mmd-2
+[EL-OUT-3]: SPECIFICATION.md#el-out-3
 [EL-REF-1]: SPECIFICATION.md#el-ref-1
 [EL-RUN-3]: SPECIFICATION.md#el-run-3
 [EL-SNIP-1]: SPECIFICATION.md#el-snip-1
+[EL-SNIP-2]: SPECIFICATION.md#el-snip-2
 [EL-TERM-2]: SPECIFICATION.md#el-term-2
 [EL-TERM-3]: SPECIFICATION.md#el-term-3
 [EL-TERM-4]: SPECIFICATION.md#el-term-4
@@ -622,6 +644,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [LAT-6]: SPECIFICATION.md#lat-6
 [LAT-9]: SPECIFICATION.md#lat-9
 [LAT-10]: SPECIFICATION.md#lat-10
+[LAT-16]: SPECIFICATION.md#lat-16
 [NFR-1]: SPECIFICATION.md#nfr-1
 [NFR-2]: SPECIFICATION.md#nfr-2
 [NFR-3]: SPECIFICATION.md#nfr-3
@@ -632,6 +655,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [NFR-8]: SPECIFICATION.md#nfr-8
 [NFR-10]: SPECIFICATION.md#nfr-10
 [NFR-11]: SPECIFICATION.md#nfr-11
+[NFR-12]: SPECIFICATION.md#nfr-12
 [OUT-2]: SPECIFICATION.md#out-2
 [OUT-8]: SPECIFICATION.md#out-8
 [P0]: IMPLEMENTATION_PLAN.md#p0
@@ -639,6 +663,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [R-1]: #r-1
 [R-2]: #r-2
 [R-3]: #r-3
+[R-9]: #r-9
 [REH-1]: SPECIFICATION.md#reh-1
 [REH-2]: SPECIFICATION.md#reh-2
 [REH-3]: SPECIFICATION.md#reh-3

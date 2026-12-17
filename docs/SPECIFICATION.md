@@ -16,7 +16,7 @@ This document says **what** Codestage does. The [architecture](ARCHITECTURE.md) 
 
 Codestage is a local tool for sprint demo presentations. A developer or an AI coding agent writes one compact text file. Codestage renders that file in the browser as a presentation that shows real source code, diagrams, and live command runs.
 
-The typical subject of a demo is a Python application that runs from the command line.
+The typical subject of a demo is a Python application that runs from the command line. Its source files are mainly Python, YAML, JSON, and Markdown. Codestage gives these four file types full support: syntax highlighting ([EL-SNIP-2]) and lookup by name ([EL-CODE-3]).
 
 Codestage has three goals:
 
@@ -155,11 +155,18 @@ for attempt in range(max_tries):
 | `numbers` | Flag. Show line numbers |
 
 - <a id="el-snip-1"></a>**EL-SNIP-1** Codestage shows the body with syntax highlighting for the named language. An unknown language is shown as plain text and gives a warning.
+- <a id="el-snip-2"></a>**EL-SNIP-2** Highlighting for Python, YAML, JSON, Markdown, shell, and diff is ready when the server starts. Codestage loads each other language on first use. This applies to snippets and to `code` blocks.
 
 ### 6.2 `code`
 
 ````markdown
 ```code file=src/importer/retry.py symbol=RetryPolicy.backoff mark="2 **"
+```
+
+```code file=deploy/compose.yaml symbol=services.importer.environment
+```
+
+```code file=README.md symbol="Usage"
 ```
 ````
 
@@ -167,7 +174,7 @@ for attempt in range(max_tries):
 |---|---|
 | `file` | Required. Path of the source file |
 | `lines` | Line set to show. Must be one continuous range |
-| `symbol` | Name of a function, class, or method to show. Nested names use a dot: `RetryPolicy.backoff` |
+| `symbol` | Name of the part to show: a Python definition, a YAML or JSON key, or a Markdown heading ([EL-CODE-3]) |
 | `highlight` | Line set to emphasise. The numbers are line numbers of the file |
 | `mark` | Text. Codestage emphasises each shown line that contains this text |
 | `lang` | Language for highlighting. The default comes from the file extension |
@@ -175,10 +182,13 @@ for attempt in range(max_tries):
 
 - <a id="el-code-1"></a>**EL-CODE-1** Codestage reads the code from the file at the time of rendering. The body of the block must be empty.
 - <a id="el-code-2"></a>**EL-CODE-2** With `lines`, Codestage shows that range. Without `lines` and without `symbol`, Codestage shows the full file. A range outside the file is an error. `lines` together with `symbol` is an error.
-- <a id="el-code-3"></a>**EL-CODE-3** With `symbol`, Codestage finds the definition in the file and shows it from the first decorator to the last line of the body. Version 1 supports Python files. A symbol that does not exist is an error; the diagnostic lists the symbols of the file with similar names.
+- <a id="el-code-3"></a>**EL-CODE-3** With `symbol`, Codestage finds the named part of the file and shows it. The reference stays correct when line numbers in the file change. The file type sets the meaning of the name: Python ([EL-CODE-7]), YAML and JSON ([EL-CODE-8]), Markdown ([EL-CODE-9]). `symbol` with another file type is an error. A symbol that does not exist is an error; the diagnostic lists the names that exist in the file.
 - <a id="el-code-4"></a>**EL-CODE-4** Codestage shows the real line numbers of the file. The header shows the path, the line range, and the symbol name.
 - <a id="el-code-5"></a>**EL-CODE-5** `highlight` and `mark` emphasise lines. All other shown lines are dimmed when at least one line is emphasised.
 - <a id="el-code-6"></a>**EL-CODE-6** A `code` block that shows more than 40 lines gives a warning, because it does not fit on a slide.
+- <a id="el-code-7"></a>**EL-CODE-7** **Python:** the symbol is a function, a class, or a method. Nested names use a dot: `RetryPolicy.backoff`. Codestage shows the definition from its first decorator to the last line of its body.
+- <a id="el-code-8"></a>**EL-CODE-8** **YAML and JSON:** the symbol is a key path with dots: `services.importer.environment`. A number selects a list item, counted from 0: `steps.1`. Codestage shows the key and its full value. A key that contains a dot cannot be part of a path; use the parent key, or `lines`.
+- <a id="el-code-9"></a>**EL-CODE-9** **Markdown:** the symbol is the text of a heading: `symbol="Usage"`. Upper case and lower case are equal. Codestage shows the heading and its section, to the line before the next heading of the same or a higher level. When two headings have the same text, Codestage uses the first one and gives a warning.
 
 ### 6.3 `diff`
 
@@ -273,6 +283,7 @@ python -m importer shell
 
 - <a id="el-out-1"></a>**EL-OUT-1** The block shows static content in the output viewer of [section 8](#8-output-viewer). Use it for data that a command cannot produce live.
 - <a id="el-out-2"></a>**EL-OUT-2** With `file`, Codestage reads the file at the time of rendering and reloads it when the file changes.
+- <a id="el-out-3"></a>**EL-OUT-3** A YAML file (`.yaml`, `.yml`) shows in the tree view or the table view, in the same way as JSON.
 
 ### 6.8 Components
 
@@ -415,7 +426,7 @@ Design: [A-4], [A-18]. Plan: [P0], [P1], [P2], [P3], [P4], [P7].
 - <a id="cli-6"></a>**CLI-6** `codestage elements` prints the reference of all elements: syntax, attributes, and one example each. `codestage elements <name>` prints one element. `--json` prints the reference as JSON.
 - <a id="cli-7"></a>**CLI-7** `codestage init [file]` writes a template demo file with the standard sections of a sprint demo: goal, what changed, architecture, live demo, next steps. It does not overwrite an existing file.
 - <a id="cli-8"></a>**CLI-8** `codestage skill --install [folder]` copies the agent skill into the project. The default folder is `.claude/skills/codestage`. Without `--install`, the command prints the skill text.
-- <a id="cli-9"></a>**CLI-9** `--help` and `--version` work for the program and for each command.
+- <a id="cli-9"></a>**CLI-9** `--help` works for the program and for each command. `--version` prints the version and the git commit of the installation.
 
 ## 12. Agent support
 
@@ -445,7 +456,7 @@ Design: [A-17], [A-14], [D-11]. Plan: [P0], [P1], [P2], [P5].
 Design: [A-3], [A-18], [A-19]. Plan: [P0], [P1], [P2], [P5], [P6], [P7].
 
 - <a id="nfr-1"></a>**NFR-1** Codestage runs as one process and uses one port for the page, the API, and the WebSocket.
-- <a id="nfr-2"></a>**NFR-2** One command starts Codestage: `npx codestage <file>`. It needs no configuration file.
+- <a id="nfr-2"></a>**NFR-2** After installation, one command starts Codestage: `codestage <file>`. It needs no configuration file.
 - <a id="nfr-3"></a>**NFR-3** Codestage runs on Node.js 22 or later.
 - <a id="nfr-4"></a>**NFR-4** Supported platforms: macOS on Apple Silicon and Intel (the primary target), and Linux.
 - <a id="nfr-5"></a>**NFR-5** Installation on macOS needs no administrator rights and no compiler. The terminal library is the only part with native code.
@@ -455,6 +466,7 @@ Design: [A-3], [A-18], [A-19]. Plan: [P0], [P1], [P2], [P5], [P6], [P7].
 - <a id="nfr-9"></a>**NFR-9** The page works in the current versions of Chrome, Edge, Safari, and Firefox.
 - <a id="nfr-10"></a>**NFR-10** If the terminal library fails to install or load, all features except the `terminal` block work.
 - <a id="nfr-11"></a>**NFR-11** An error in the demo file never gives an empty page. An error in one block does not break the other blocks.
+- <a id="nfr-12"></a>**NFR-12** Codestage is installed from its git repository with three commands: `git clone`, `npm install`, `npm link`. `npm install` also builds the application. An update is `git pull` and `npm install`.
 
 ## 15. Later
 
@@ -476,6 +488,8 @@ These items are outside version 1. Design notes: [A-20]. Backlog: [P-LATER].
 | <a id="lat-12"></a>**LAT-12** | Replay of a recording with the original timing |
 | <a id="lat-13"></a>**LAT-13** | Ticket references, HTTP request block, parameter forms for commands |
 | <a id="lat-14"></a>**LAT-14** | Windows support |
+| <a id="lat-15"></a>**LAT-15** | Rendered view of a Markdown file: show a section as formatted text, not as source |
+| <a id="lat-16"></a>**LAT-16** | Distribution through an npm registry, so that `npx codestage` works with no clone |
 
 ## 16. Complete example
 
@@ -537,6 +551,13 @@ The policy is used in <Ref file="src/importer/client.py" symbol="Client.fetch" /
 
 ---
 
+# Configuration
+
+```code file=config/importer.yaml symbol=retry
+```
+
+---
+
 # Live: dry run
 
 ```run editable
@@ -580,7 +601,12 @@ python -m importer --help
 [CLI-3]: #cli-3
 [D-4]: ARCHITECTURE.md#d-4
 [D-11]: ARCHITECTURE.md#d-11
+[EL-CODE-3]: #el-code-3
+[EL-CODE-7]: #el-code-7
+[EL-CODE-8]: #el-code-8
+[EL-CODE-9]: #el-code-9
 [EL-SNIP-1]: #el-snip-1
+[EL-SNIP-2]: #el-snip-2
 [FMT-11]: #fmt-11
 [NFR-10]: #nfr-10
 [OUT-3]: #out-3

@@ -8,7 +8,7 @@
 
 This document says **in which order** Codestage is built. The [specification](SPECIFICATION.md) says what it does. The [architecture](ARCHITECTURE.md) says how.
 
-**How to read the tables.** Each task has an ID such as `P2-T3`. The column "Implements" links to the requirements of the specification. The column "Design" links to the architecture. Size: **S** is less than half a day, **M** is about one day, **L** is two to three days, for one developer who writes the code by hand. The estimate of a phase is the sum of its task sizes, at the upper end. The total is about 70 working days. Work with a coding agent is faster; the sizes then show relative effort only.
+**How to read the tables.** Each task has an ID such as `P2-T3`. The column "Implements" links to the requirements of the specification. The column "Design" links to the architecture. Size: **S** is less than half a day, **M** is about one day, **L** is two to three days, for one developer who writes the code by hand. The estimate of a phase is the sum of its task sizes, at the upper end. The total is about 72 working days. Work with a coding agent is faster; the sizes then show relative effort only.
 
 ---
 
@@ -20,10 +20,10 @@ This document says **in which order** Codestage is built. The [specification](SP
 | [P1] | Document pipeline and static elements | A demo with text, code, diagrams, and layout. `check` finds errors. An agent can write static demos | 17 days |
 | [P2] | Command runs and output viewer | Live command runs, fixed and editable, with JSON, table, and log views | 12 days |
 | [P3] | Rehearse and recordings | `rehearse` verifies a demo. A failed live run falls back to a recording | 6 days |
-| [P4] | Symbols, diffs, and references | Code by function name, git diffs, clickable references | 6 days |
+| [P4] | Symbols, diffs, and references | Code by name in Python, YAML, JSON, and Markdown files; git diffs; clickable references | 8 days |
 | [P5] | Interactive terminal | A shell inside a slide | 5 days |
 | [P6] | Presenting features | Presenter window, overview, full screen, themes | 8 days |
-| [P7] | Agent skill, packaging, release | The final skill, `init`, tests in the browser, a package that installs with `npx` | 8 days |
+| [P7] | Agent skill, installation, release | The final skill, `init`, tests in the browser, a verified installation from a git clone | 8 days |
 | [P-LATER] | Backlog | Items outside version 1 | — |
 
 ```mermaid
@@ -74,15 +74,15 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P0-T7 | Browser application skeleton: Vite, React, base styles, system fonts, no external resources | [NFR-8] | [A-15] | S |
 | P0-T8 | WebSocket endpoint with the `hello` message; browser client with reconnect; shared protocol types | — | [A-9] | M |
 | P0-T9 | Development mode: Vite middleware inside the Fastify process, hot reload on the same port | — | [A-18], [R-3] | M |
-| P0-T10 | Build and package: `vite build`, `tsup`, `npm pack`. Script that installs the archive in an empty folder and runs `codestage --version` | [NFR-2] | [D-12], [A-18] | M |
-| P0-T11 | Sample Python app in `examples/sample-app` with the commands that the tests need | — | [A-19] | S |
+| P0-T10 | Build and installation: `vite build`, `tsup`, the `prepare` script, `--version` with the git commit. Script that clones the repository into an empty folder, runs `npm install`, and runs `codestage --version`. Do the same steps once by hand on the Mac | [NFR-2], [NFR-12] | [D-12], [A-18], [R-8], [R-9] | M |
+| P0-T11 | Sample Python app in `examples/sample-app` with the commands that the tests need, and with a YAML file, a JSON file, and a README | — | [A-19] | S |
 
-**Tests:** authentication (no cookie, wrong token, wrong `Host`, wrong `Origin` are all refused); port selection when 4400 is in use; package script.
+**Tests:** authentication (no cookie, wrong token, wrong `Host`, wrong `Origin` are all refused); port selection when 4400 is in use; installation script.
 
 **Exit criteria:**
 - `node dist/cli.js examples/demo.mdx` starts one process on one port and opens a page that shows "connected".
 - A request without the cookie gets status 401. A WebSocket from another origin is refused.
-- The installed package archive starts with no build step.
+- A fresh clone installs with `npm install` and `npm link` on Linux and on the Mac. `codestage --version` prints the version and the commit.
 
 ---
 
@@ -98,7 +98,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P1-T3 | Parser: Markdown, GitHub extensions, front matter, JSX tags without expressions | [FMT-1], [FMT-2], [FMT-3], [FMT-8], [FMT-9] | [A-6], [D-4] | M |
 | P1-T4 | Validator with all rules of the architecture; diagnostics with position, rule, and hint | [AGT-3] | [A-6], [R-2] | L |
 | P1-T5 | Slide splitter: slides, titles, block IDs, step numbers, notes | [FMT-4], [FMT-5], [FMT-11], [EL-STEP-1], [EL-NOTES-1] | [A-6] | M |
-| P1-T6 | Snippet resolver with Shiki; both themes | [FMT-7], [EL-SNIP-1] | [D-8] | M |
+| P1-T6 | Snippet resolver with Shiki; both themes; the six standard languages loaded at start | [FMT-7], [EL-SNIP-1], [EL-SNIP-2] | [D-8], [A-6] | M |
 | P1-T7 | `code` resolver for `lines`: path check, file read, real line numbers, `highlight`, `mark`, length warning | [EL-CODE-1], [EL-CODE-2], [EL-CODE-4], [EL-CODE-5], [EL-CODE-6], [FMT-10], [SEC-6] | [A-6] | M |
 | P1-T8 | `mermaid`: validation in the pipeline; lazy rendering in the browser; error display in the block | [EL-MMD-1], [EL-MMD-2], [EL-MMD-3] | [D-8], [A-15] | M |
 | P1-T9 | Serializer to `DemoDocument`; route `/api/document` | — | [A-7], [A-8], [D-3] | M |
@@ -134,7 +134,7 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P2-T5 | Output classifier in `shared` | [OUT-2] | [A-12] | S |
 | P2-T6 | Views: tree, table, log; view switch; `view` attribute; standard error section | [OUT-3], [OUT-4], [OUT-5], [OUT-6], [OUT-7] | [A-12], [A-15] | L |
 | P2-T7 | Large output: virtual lists, classification in a worker, search, copy | [OUT-8], [OUT-9] | [A-12], [R-5] | M |
-| P2-T8 | `output` block from body and from file | [EL-OUT-1], [EL-OUT-2] | [A-6] | S |
+| P2-T8 | `output` block from body and from file; YAML files | [EL-OUT-1], [EL-OUT-2], [EL-OUT-3] | [A-6] | S |
 | P2-T9 | Secret masking with the line buffer | [SEC-7] | [A-14], [R-4] | M |
 
 **Tests:** runner against the sample app (order of streams, stop kills child processes, time limit, 5 MB limit, environment order); classifier table of inputs; masker with a secret split across chunks; browser test for run, stop, and view switch.
@@ -176,17 +176,20 @@ A phase is done when all its tasks are done and its exit criteria are true.
 
 | ID | Task | Implements | Design | Size |
 |---|---|---|---|---|
-| P4-T1 | Symbol lookup with tree-sitter for Python; hint with similar names | [EL-CODE-3] | [A-6], [D-9] | M |
+| P4-T1 | Symbol lookup: selection by file type, hint with the names that exist. Python lookup with tree-sitter | [EL-CODE-3], [EL-CODE-7] | [A-6], [D-9] | M |
 | P4-T2 | `diff` resolver: `git diff` with an argument list, parser, literal diff body, diagnostics | [EL-DIFF-1], [EL-DIFF-2], [EL-DIFF-4] | [A-6], [A-17] | M |
 | P4-T3 | Diff viewer: unified and split, line numbers, syntax highlighting, file list, collapse | [EL-DIFF-3] | [A-15], [R-5] | L |
 | P4-T4 | `Ref` component: resolver, chip, overlay with the code | [EL-REF-1], [EL-REF-2] | [A-6], [A-15] | M |
 | P4-T5 | "Open in editor" for `code`, `diff`, and `Ref`; option `--editor` | [UI-15], [CLI-3] | [A-7] | S |
 | P4-T6 | Watch referenced files and `.git/HEAD` | [UI-12] | [A-16] | S |
+| P4-T7 | Symbol lookup for YAML and JSON files: key path, list item by number | [EL-CODE-8] | [A-6], [D-9] | M |
+| P4-T8 | Symbol lookup for Markdown files: heading and its section | [EL-CODE-9] | [A-6], [D-9] | S |
 
-**Tests:** symbol fixtures (nested class, decorators, `async`, missing symbol); diff fixtures in a temporary git repository; a `range` that starts with `-` is refused.
+**Tests:** Python symbol fixtures (nested class, decorators, `async`, missing symbol); key path fixtures for YAML and JSON (nested keys, list items, tabs, missing key); heading fixtures (nested headings, two equal headings, `#` in a code block); diff fixtures in a temporary git repository; a `range` that starts with `-` is refused.
 
 **Exit criteria:**
 - `code symbol=Class.method` shows the correct lines after lines are added above the method.
+- `code file=config.yaml symbol=retry.delays` and `code file=README.md symbol="Usage"` show the correct lines.
 - `diff range=main..HEAD` shows the changes of the example repository in both views.
 - A click on a `Ref` shows the code and opens VS Code at the line.
 
@@ -239,9 +242,9 @@ A phase is done when all its tasks are done and its exit criteria are true.
 ---
 
 <a id="p7"></a>
-## P7 — Agent skill, packaging, release
+## P7 — Agent skill, installation, release
 
-**Goal:** an agent writes a good demo with no help, and a colleague installs Codestage with one command.
+**Goal:** an agent writes a good demo with no help, and a colleague installs Codestage from the git repository.
 
 | ID | Task | Implements | Design | Size |
 |---|---|---|---|---|
@@ -249,13 +252,13 @@ A phase is done when all its tasks are done and its exit criteria are true.
 | P7-T2 | `codestage init` with the template; `codestage skill --install` | [CLI-7], [CLI-8] | [A-18] | S |
 | P7-T3 | Agent trial: a new agent session, with only the skill, writes a demo of the sample app. Record each error. Improve the skill and the diagnostic hints. Repeat until the acceptance test passes | [AGT-4] | [R-2] | L |
 | P7-T4 | Complete browser test suite; continuous integration on Linux and macOS | — | [A-19] | L |
-| P7-T5 | Package verification on Linux and on the Mac: install with no administrator rights, no compiler on macOS, no network requests in present mode | [NFR-2], [NFR-4], [NFR-5], [NFR-8] | [A-18] | M |
-| P7-T6 | Decide and set up the distribution channel | — | [R-8] | S |
+| P7-T5 | Installation verification from a fresh clone on Linux and on the Mac: no administrator rights, no compiler on macOS, no network requests in present mode | [NFR-2], [NFR-4], [NFR-5], [NFR-8], [NFR-12] | [A-18] | M |
+| P7-T6 | Update path: the script `npm run update`; installation and update instructions | [NFR-12] | [A-18], [R-8] | S |
 | P7-T7 | README with installation, a first demo, and the security notes | — | — | S |
 
 **Exit criteria:**
 - The acceptance test of [AGT-4] passes.
-- A machine with only Node.js runs `npx codestage init demo.mdx`, then `npx codestage demo.mdx`, with no other step.
+- A machine with only Node.js and git installs Codestage with `git clone`, `npm install`, and `npm link`. Then `codestage init demo.mdx` and `codestage demo.mdx` work with no other step.
 - All tests pass on Linux and macOS.
 
 ---
@@ -281,6 +284,8 @@ Suggested order, by value for a demo and by cost.
 | 12 | Custom components | [LAT-9] | Extension point is the registry ([D-5]) |
 | 13 | Ticket references, HTTP block, parameter forms | [LAT-13] | |
 | 14 | Windows | [LAT-14] | Process groups and shells differ |
+| 15 | Rendered Markdown view | [LAT-15] | The pipeline already renders Markdown |
+| 16 | Distribution through an npm registry | [LAT-16] | No code change ([D-12]) |
 
 ---
 
@@ -289,9 +294,9 @@ Suggested order, by value for a demo and by cost.
 | Requirements | Phase |
 |---|---|
 | [FMT-1] to [FMT-11] | [P1] |
-| [EL-SNIP-1], [EL-CODE-1], [EL-CODE-2], [EL-CODE-4] to [EL-CODE-6], [EL-MMD-1] to [EL-MMD-3], [EL-COL-1], [EL-TABS-1], [EL-STEP-1], [EL-CALL-1], [EL-NOTES-1] | [P1] |
-| [EL-RUN-1] to [EL-RUN-5], [EL-OUT-1], [EL-OUT-2] | [P2] |
-| [EL-CODE-3], [EL-DIFF-1] to [EL-DIFF-4], [EL-REF-1], [EL-REF-2] | [P4] |
+| [EL-SNIP-1], [EL-SNIP-2], [EL-CODE-1], [EL-CODE-2], [EL-CODE-4] to [EL-CODE-6], [EL-MMD-1] to [EL-MMD-3], [EL-COL-1], [EL-TABS-1], [EL-STEP-1], [EL-CALL-1], [EL-NOTES-1] | [P1] |
+| [EL-RUN-1] to [EL-RUN-5], [EL-OUT-1] to [EL-OUT-3] | [P2] |
+| [EL-CODE-3], [EL-CODE-7] to [EL-CODE-9], [EL-DIFF-1] to [EL-DIFF-4], [EL-REF-1], [EL-REF-2] | [P4] |
 | [EL-TERM-1] to [EL-TERM-5] | [P5] |
 | [RUN-1] to [RUN-13], [OUT-1] to [OUT-9] | [P2] |
 | [REH-1] to [REH-9] | [P3] |
@@ -313,27 +318,35 @@ Suggested order, by value for a demo and by cost.
 | [SEC-4], [SEC-7] | [P2] |
 | [SEC-5] | [P2], [P5] |
 | [NFR-1], [NFR-3] | [P0] |
-| [NFR-2], [NFR-8] | [P0], [P7] |
+| [NFR-2], [NFR-8], [NFR-12] | [P0], [P7] |
 | [NFR-11] | [P1] |
 | [NFR-7] | [P2] |
 | [NFR-4], [NFR-5] | [P5], [P7] |
 | [NFR-10] | [P5] |
 | [NFR-6], [NFR-9] | [P6] |
-| [LAT-1] to [LAT-14] | [P-LATER] |
+| [LAT-1] to [LAT-16] | [P-LATER] |
 
 ---
 
-## 4. Open decisions
+## 4. Decisions
 
-Each decision has a default. Work continues with the default until you decide otherwise.
+### 4.1 Decided
+
+| ID | Decision | Result | Date |
+|---|---|---|---|
+| Q-2 | Distribution | Installation from a git clone ([NFR-12], [D-12]). An npm registry is a later option ([LAT-16]) | 2026-12-17 |
+| Q-3 | Default editor for "open in editor" ([UI-15]) | VS Code | 2026-12-17 |
+| Q-5 | File types with full support | Python, YAML, JSON, and Markdown in version 1 ([EL-CODE-7], [EL-CODE-8], [EL-CODE-9]). Other languages later ([LAT-10]) | 2026-12-17 |
+
+### 4.2 Open
+
+Each open decision has a default. Work continues with the default until you decide otherwise.
 
 | ID | Decision | Default | Needed before |
 |---|---|---|---|
 | Q-1 | Does `node-pty` run on the company Mac? ([R-1]) | Assume yes. The terminal is optional in all cases | [P5] |
-| Q-2 | Distribution: public npm registry, a private registry, or install from a git clone? ([R-8]) | Install from a git clone during development. Decide the channel in [P7] | [P7] |
-| Q-3 | Default editor for "open in editor" ([UI-15]) | VS Code | [P4] |
 | Q-4 | Are recordings committed to git or ignored? ([R-7]) | Ignored | [P3] |
-| Q-5 | Languages for `symbol` lookup after Python ([LAT-10]) | TypeScript next | After version 1 |
+| Q-6 | Do `npm install` and the build run on the company Mac? ([R-8], [R-9]) | Assume yes. P0-T10 tests it | End of [P0] |
 
 Test for Q-1, on the Mac:
 
@@ -399,6 +412,9 @@ The test passes when it prints `pty-ok`.
 [EL-CODE-4]: SPECIFICATION.md#el-code-4
 [EL-CODE-5]: SPECIFICATION.md#el-code-5
 [EL-CODE-6]: SPECIFICATION.md#el-code-6
+[EL-CODE-7]: SPECIFICATION.md#el-code-7
+[EL-CODE-8]: SPECIFICATION.md#el-code-8
+[EL-CODE-9]: SPECIFICATION.md#el-code-9
 [EL-COL-1]: SPECIFICATION.md#el-col-1
 [EL-DIFF-1]: SPECIFICATION.md#el-diff-1
 [EL-DIFF-2]: SPECIFICATION.md#el-diff-2
@@ -410,6 +426,7 @@ The test passes when it prints `pty-ok`.
 [EL-NOTES-1]: SPECIFICATION.md#el-notes-1
 [EL-OUT-1]: SPECIFICATION.md#el-out-1
 [EL-OUT-2]: SPECIFICATION.md#el-out-2
+[EL-OUT-3]: SPECIFICATION.md#el-out-3
 [EL-REF-1]: SPECIFICATION.md#el-ref-1
 [EL-REF-2]: SPECIFICATION.md#el-ref-2
 [EL-RUN-1]: SPECIFICATION.md#el-run-1
@@ -418,6 +435,7 @@ The test passes when it prints `pty-ok`.
 [EL-RUN-4]: SPECIFICATION.md#el-run-4
 [EL-RUN-5]: SPECIFICATION.md#el-run-5
 [EL-SNIP-1]: SPECIFICATION.md#el-snip-1
+[EL-SNIP-2]: SPECIFICATION.md#el-snip-2
 [EL-STEP-1]: SPECIFICATION.md#el-step-1
 [EL-TABS-1]: SPECIFICATION.md#el-tabs-1
 [EL-TERM-1]: SPECIFICATION.md#el-term-1
@@ -450,6 +468,8 @@ The test passes when it prints `pty-ok`.
 [LAT-12]: SPECIFICATION.md#lat-12
 [LAT-13]: SPECIFICATION.md#lat-13
 [LAT-14]: SPECIFICATION.md#lat-14
+[LAT-15]: SPECIFICATION.md#lat-15
+[LAT-16]: SPECIFICATION.md#lat-16
 [NFR-1]: SPECIFICATION.md#nfr-1
 [NFR-2]: SPECIFICATION.md#nfr-2
 [NFR-3]: SPECIFICATION.md#nfr-3
@@ -461,6 +481,7 @@ The test passes when it prints `pty-ok`.
 [NFR-9]: SPECIFICATION.md#nfr-9
 [NFR-10]: SPECIFICATION.md#nfr-10
 [NFR-11]: SPECIFICATION.md#nfr-11
+[NFR-12]: SPECIFICATION.md#nfr-12
 [OUT-1]: SPECIFICATION.md#out-1
 [OUT-2]: SPECIFICATION.md#out-2
 [OUT-3]: SPECIFICATION.md#out-3
@@ -487,6 +508,7 @@ The test passes when it prints `pty-ok`.
 [R-6]: ARCHITECTURE.md#r-6
 [R-7]: ARCHITECTURE.md#r-7
 [R-8]: ARCHITECTURE.md#r-8
+[R-9]: ARCHITECTURE.md#r-9
 [REH-1]: SPECIFICATION.md#reh-1
 [REH-2]: SPECIFICATION.md#reh-2
 [REH-3]: SPECIFICATION.md#reh-3
