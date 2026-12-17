@@ -11,6 +11,7 @@ import { setConnection } from './connection';
 import { installRunHandler } from './runs';
 import '../blocks/Run';
 import '../blocks/Diff';
+import '../blocks/Terminal';
 
 async function loadDocument(): Promise<void> {
   const res = await fetch('/api/document', { headers: { accept: 'application/json' } });

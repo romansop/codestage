@@ -10,6 +10,8 @@ import { type BuildResult, buildDocument, sortDiagnostics } from './pipeline';
 import { DocWatcher } from './watch/watcher';
 import { attachRuns } from './ws/runs';
 import { attachRecordings } from './ws/recordings';
+import { attachTerminals } from './ws/terminals';
+import { loadPty } from './terminal/pty';
 import { stopAllRuns } from './runner/runner';
 
 export interface PresentOptions {
@@ -188,6 +190,9 @@ export async function startPresent(opts: PresentOptions): Promise<RunningServer>
   const session = new PresentSession(opts);
   attachRuns(session);
   attachRecordings(session);
+  const pty = await loadPty();
+  session.terminalAvailable = { available: pty.available, ...(pty.reason ? { reason: pty.reason } : {}) };
+  attachTerminals(session, pty);
   for (const s of setups) await s(session);
   await session.load();
 

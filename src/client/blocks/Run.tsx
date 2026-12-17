@@ -148,9 +148,7 @@ export function RunView({ block }: { block: RunBlock }) {
             <span className="cs-prompt" aria-hidden>
               $
             </span>
-            <pre className="cs-code">
-              <CodeLines lines={block.commandLines} numbers={false} />
-            </pre>
+            <CodeLines lines={block.commandLines} numbers={false} />
             <CopyButton text={() => commandOf(block)} label="Copy the command" />
           </div>
         )}

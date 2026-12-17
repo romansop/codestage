@@ -215,6 +215,13 @@ A phase is done when all its tasks are done and its exit criteria are true.
 - With `node-pty` not installed, the server starts, all other blocks work, and the `terminal` block shows its message.
 - The result of P5-T5 is known and written down.
 
+**Result of P5-T5 (verification log):**
+
+| Machine | Result | Date |
+|---|---|---|
+| Linux x64, Node.js 24.4 (development machine) | `node-pty` 1.1.0 has no prebuilt binary for Linux. Its install script falls back to `node-gyp rebuild`, which needs `g++`, `make`, and Python. After the build, a `terminal` block runs `python3 -m importer ask`; the browser test passes | 2026-12-17 |
+| Company Mac | Not done yet. Steps: `git clone`, `npm install`, `npm link`, then `codestage examples/demo.mdx` and open the last slide. Record here: does the terminal start, or which message does the block show? | — |
+
 ---
 
 <a id="p6"></a>

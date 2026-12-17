@@ -412,11 +412,11 @@ The runner is one module. The WebSocket handler, the `rehearse` command, and the
 <a id="a-11"></a>
 ## A-11 Terminal sessions
 
-- **Loading ([D-7]).** The module calls `import('node-pty')` inside a `try` block, once, at server start. The result sets `capabilities.terminal`.
+- **Loading ([D-7]).** The module calls `import('node-pty')` inside a `try` block, once, at server start. The result sets `capabilities.terminal`. The environment variable `CODESTAGE_NO_PTY=1` skips the load; the tests use it to check the fallback of [EL-TERM-5], and a user can use it when the terminal misbehaves. On Linux, `node-pty` has no prebuilt binary: `npm install` builds it from source with `node-gyp`, which needs a C++ compiler, `make`, and Python.
 - **macOS fix.** The npm package of `node-pty` 1.1.0 ships its helper program `spawn-helper` without the execute permission. Before the first use on macOS, the module sets the permission on `prebuilds/darwin-*/spawn-helper`. This needs no administrator rights ([NFR-5]).
-- **Session.** `pty.spawn(shell, [], { name: 'xterm-256color', cols, rows, cwd, env })`. The environment is the same as for a run, without `FORCE_COLOR`. After `term.ready`, the server writes the prefill text without a line end ([EL-TERM-2]).
+- **Session.** `pty.spawn(shell, [], { name: 'xterm-256color', cols, rows, cwd, env })`. The environment is the same as for a run, without `FORCE_COLOR`, with `TERM=xterm-256color`. The server limits `cols` to 2–500 and `rows` to 2–200. After `term.ready`, the server writes the prefill text without a line end ([EL-TERM-2]); line ends inside the prefill become spaces, so that nothing runs before the presenter presses Enter. A refused `term.open` gives the `error` message with the code `refused` (locked), `no-terminal`, `unknown-block`, or `term-start`.
 - **Lifetime ([EL-TERM-3]).** A session belongs to one WebSocket connection. It ends on `term.close`, when the shell exits, or when the connection closes.
-- **Browser side.** One xterm.js instance per session. The instance stays alive when its slide is not visible: its DOM node moves to a hidden holder and back.
+- **Browser side.** One xterm.js instance per session. The instance stays alive when its slide is not visible: its DOM node moves to a hidden holder and back. The terminal does not take `Ctrl+Alt+←` and `Ctrl+Alt+→`, so they navigate also from inside it ([UI-14]). A theme or font scale change applies to open terminals at once.
 - **Masking.** The masker of [A-14] works on full lines. A terminal stream has cursor control codes and partial lines, so masking is best effort there ([SEC-7]).
 
 ---
@@ -643,6 +643,7 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [EL-TERM-2]: SPECIFICATION.md#el-term-2
 [EL-TERM-3]: SPECIFICATION.md#el-term-3
 [EL-TERM-4]: SPECIFICATION.md#el-term-4
+[EL-TERM-5]: SPECIFICATION.md#el-term-5
 [FMT-2]: SPECIFICATION.md#fmt-2
 [FMT-3]: SPECIFICATION.md#fmt-3
 [FMT-4]: SPECIFICATION.md#fmt-4
@@ -707,3 +708,4 @@ These experiments ran on 2026-12-17 on Linux with Node.js 24.4. They support the
 [UI-11]: SPECIFICATION.md#ui-11
 [UI-12]: SPECIFICATION.md#ui-12
 [UI-13]: SPECIFICATION.md#ui-13
+[UI-14]: SPECIFICATION.md#ui-14

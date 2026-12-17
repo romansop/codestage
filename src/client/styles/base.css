@@ -1346,3 +1346,56 @@ tr.cs-diff-hunk td {
   padding: 0.15em 0.75em;
   font-size: 0.95em;
 }
+
+/* ---------- terminal (EL-TERM-*) ---------- */
+.cs-term-holder {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 800px;
+  height: 400px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.cs-term-host {
+  padding: 8px;
+  background: #ffffff;
+  min-height: 8em;
+}
+:root[data-theme='dark'] .cs-term-host {
+  background: #0d1117;
+}
+.cs-fullscreen .cs-term-host {
+  height: calc(100vh - 6em) !important;
+}
+.cs-term-node,
+.cs-term-node .xterm {
+  height: 100%;
+}
+.cs-term-note {
+  padding: 0.35em 0.75em;
+  font-size: 0.85em;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+.cs-term-off {
+  padding: 0.6em 0.75em;
+  font-size: 0.9em;
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--border);
+}
+.cs-term-ready .cs-run-dot {
+  background: var(--ok);
+}
+.cs-term-starting .cs-run-dot {
+  background: var(--accent);
+}
+.cs-term-error,
+.cs-term-exited {
+  color: var(--muted);
+}
+/* The viewport of xterm.js is black by default; below the last full row the host colour shows. */
+.cs-term-host .xterm .xterm-viewport {
+  background-color: transparent !important;
+}
